@@ -7,9 +7,6 @@ This folder documents how **DeeZire 20K** prepares a local, unmodified **Red Ale
 - [canon.md](canon.md) — The compatibility model, legal boundary, engine vs. local-script split, and acceptance checks.
 - [patches.md](patches.md) — Exact manifest of copied files, extracted INIs, and text repairs applied by the setup script.
 - [i-will-investigate.md](i-will-investigate.md) — Investigation findings on DeeZire v8.0 behavior and compatibility gaps.
-- Main repo implementation plan: `.pi/plans/deezire20k-cross-compat.md`.
-
-*(An earlier data-copy plan in `Mods/deezire20K-old` is superseded and should not be used.)*
 
 ## Scripts
 

@@ -8,7 +8,6 @@ DeeZire 20K is a **local compatibility setup** for running **Red Alert 2 DeeZire
 - **How it works ("transform locally"):** a small Python script reads your local `Mods/ra2deez80` folder, extracts and normalises the few broken INI entries into `Mods/deezire20K`, and leaves your original download untouched.
 - **Goal:** VERA20K runs DeeZire v8.0 cleanly using generic engine fixes plus a minimal, deterministic local prep step.
 - **Non-goal:** shipping DeeZire's game files, altering DeeZire's balance or design, or adding DeeZire-specific hacks to VERA20K.
-- **Superseded work:** `Mods/deezire20K-old` holds an earlier data-port plan; do not enact it or commit its proposed payload.
 
 ## 2. Why we don't redistribute DeeZire's assets
 
@@ -104,7 +103,7 @@ The local setup and engine patch are ready when all of the following hold:
 
 1. `python3 Mods/deezire20K/scripts/deezire_compat.py --source Mods/ra2deez80 --dest Mods/deezire20K` produces a YR-loadable folder without modifying `Mods/ra2deez80`.
 2. `python3 Mods/deezire20K/scripts/verify_compat.py` prints `COMPAT OK` and confirms required files exist, `elocaldeezire.mix` is present (and no `.bak`), no `.exe` files were copied, all §4 normalisations are applied, and `docs/canon.md` + `docs/i-will-investigate.md` exist.
-3. `git -C Mods/deezire20K status --short` shows only tracked repo files—never the generated payload.
+3. `git status --short deezire20K` (from `Mods/`) shows only tracked repo files—never the generated payload.
 4. `asset ini-roots --ra2-dir <game> --mod-dir Mods/deezire20K` selects the YR profile and resolves the mod roots from the generated payload.
 5. A headless `vera20k-play` / probe run shows the expected registries, build options (including Yuri/Allied defense sets), and superweapon gating.
 6. VERA20K engine tests cover the generic compatibility fixes with synthetic rules and pass via the repository's focused Cargo test commands.

@@ -1,0 +1,31 @@
+[pack]
+name = "Vera20K Arsenal"
+version = "0.1.0"
+author = "Flynn (github.com/f1yn)"
+about = "Flynn's VERA20K Mod Arsenal — Made by Flynn (github.com/f1yn). Includes: DeeZire v8.0 (freeware, rights reserved by DeeZire), Dogs of War."
+terms = "Local rollup only; no retail or third-party assets redistributed. DeeZire v8.0 rights reserved by DeeZire."
+rules_file = "arsenal-rules.ini"
+art_file = "arsenal-art.ini"
+
+[base]
+mod = "deezire20K"
+required = true
+setup_doc = "deezire20K/README.md"
+setup_command = "python3 Mods/deezire20K/scripts/deezire_compat.py"
+required_files = [
+  "rulesmd.ini",
+  "artmd.ini",
+  "aimd.ini",
+  "soundmd.ini",
+  "evamd.ini",
+  "ra2md.csf",
+  "expand01.mix",
+  "expandmd02.mix",
+  "ecachedeezire.mix",
+  "ecachedeezeez.mix",
+  "elocaldeezire.mix",
+  "cache.mix",
+]
+
+[[layers]]
+mod = "dogs-of-war"

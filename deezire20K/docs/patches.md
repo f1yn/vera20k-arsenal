@@ -130,4 +130,4 @@ The local payload alone does not supply the generic VERA20K engine behavior for 
 - `Type=PsychicGas` / `Action=PsychicGas` parsing and no-effect dispatch,
 - the CrateWars crate-regeneration bridge/navigation performance fix.
 
-Those live in the VERA20K engine compatibility PR, linked from the repository `README.md`.
+Those belong in the upstream VERA20K engine repository as generic compatibility support.

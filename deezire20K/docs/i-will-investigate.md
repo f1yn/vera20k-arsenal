@@ -14,9 +14,6 @@ VERA20K. The remaining problems split cleanly into:
    DCP-controlled `elocaldeezire.bak` naming; these are not engine bugs and must remain user-local
    optional assets.
 
-This replaces the earlier “port/copy DeeZire into a new mod repository” plan, which was moved to
-`Mods/deezire20K-old`.
-
 ## 2. Licensing constraint
 
 No explicit licence or redistribution grant for DeeZire was found in the mod documentation. The

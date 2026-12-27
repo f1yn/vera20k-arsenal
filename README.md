@@ -1,6 +1,6 @@
 # VERA20K Arsenal
 
-A collection of community mods, zero-asset-redistribution compatibility setups, and modding tools for **[VERA20K](https://github.com/YuriPlanet/vera20k)** — the open-source *Command & Conquer: Red Alert 2 — Yuri's Revenge* engine reimplementation.
+Custom mods, zero-asset-redistribution compatibility setups, a deterministic rollup modpack, and shared modding tools for **[VERA20K](https://github.com/YuriPlanet/vera20k)** — the open-source _Command & Conquer: Red Alert 2 — Yuri's Revenge_ engine reimplementation.
 
 - **Parent Engine:** [YuriPlanet/vera20k](https://github.com/YuriPlanet/vera20k)
 - **Official Modding Guide:** [VERA20K Modding Docs](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/modding.md)
@@ -9,17 +9,27 @@ A collection of community mods, zero-asset-redistribution compatibility setups, 
 
 | Name | Type | License | Description |
 | --- | --- | --- | --- |
-| [DeeZire 20K](deezire20K/) | Conversion | [GPL-3.0](deezire20K/LICENSE) | Local compatibility setup and deterministic normalizer for running *Red Alert 2 DeeZire v8.0* in VERA20K (transforms a user-supplied copy locally; no game or mod assets bundled). |
+| [Vera20K Arsenal](vera20k-arsenal/) | Rollup | [MIT](vera20k-arsenal/LICENSE) | Flynn's VERA20K Mod Arsenal ([`@f1yn`](https://github.com/f1yn)) — deterministic rollup combining a locally converted _Red Alert 2 DeeZire v8.0_ (freeware; rights reserved by DeeZire) and _Dogs of War_. |
+| [Dogs of War](dogs-of-war/) | Native | [MPL-2.0](dogs-of-war/LICENSE) | Enables 3-tier veterancy on base Attack Dogs and adds Tier-3 Battle Lab Super Dogs for Allies, Soviets, and Yuri with custom cameos, Ares palettes, and sandboxed Wasm abilities. |
+| [DeeZire 20K](deezire20K/) | Conversion | [GPL-3.0](deezire20K/LICENSE) | Local compatibility setup and deterministic normalizer for running _Red Alert 2 DeeZire v8.0_ in VERA20K (transforms a user-supplied copy locally; no game or mod assets bundled). |
 
 ### Mod Types
 
-- **Native**: Built specifically for VERA20K (including VERA20K-native features or sandboxed Wasm modules).
-- **Conversion**: Compatibility ports, normalizers, or adaptation setups for running existing *Red Alert 2* / *Yuri's Revenge* mods in VERA20K.
+- **Rollup**: Deterministic local composer that layers multiple mods from this repository into a single VERA20K mod folder (since VERA20K mounts one mod at a time).
+- **Native**: Built specifically for VERA20K (including VERA20K-native features, layered `[$Include]` deltas, and sandboxed Wasm modules). Ready to play directly after cloning.
+- **Conversion**: Compatibility ports, normalizers, or adaptation setups for running existing _Red Alert 2_ / _Yuri's Revenge_ mods in VERA20K from a user-supplied local download.
 - **Basic**: Lightweight INI, rules, or data-only mods.
 
 ## Tools
 
-Shared VERA20K utilities and modding tools will be listed here as they are added. Existing compatibility and verification tooling currently lives alongside its target mod (for example, [deezire20K/scripts/](deezire20K/scripts/)).
+Shared utilities live in [tools/](tools/) (see [tools/README.md](tools/README.md)):
+
+| Tool | Description |
+| --- | --- |
+| [`generate_icon`](tools/README.md#generate_icon) | Generates authentic `60×48` (or optional `120×96` 2×) Westwood-style sidebar cameo PNGs with exact 5px cameo lettering, edge bevel, and rounded corners (`uv`-managed in `tools/uv.lock`). |
+| [`compose_rollup`](tools/README.md#compose_rollup) | Pure-Python deterministic rollup builder that composes a `pack.toml` base + delta layers into one playable VERA20K mod with collision checks and `strings.ini`/`[Extensions]` merging. |
+
+Mod-specific scripts live alongside their target mod ([deezire20K/scripts/](deezire20K/scripts/) and [dogs-of-war/scripts/](dogs-of-war/scripts/)).
 
 ## Quick Start
 
@@ -27,10 +37,16 @@ Shared VERA20K utilities and modding tools will be listed here as they are added
    ```sh
    git clone https://github.com/f1yn/vera20k-arsenal.git Mods
    ```
-2. If a mod is a **Conversion** or compatibility setup (such as [DeeZire 20K](deezire20K/)), follow its subdirectory `README.md` to prepare your local copy.
-3. Launch VERA20K, open **Options → Mods**, select the mod, and click **Use This Mod**.
+2. Choose how you want to play:
+   - **Standalone Native mods** (such as [Dogs of War](dogs-of-war/)): ready to use immediately — no extra setup required.
+   - **Conversion mods** (such as [DeeZire 20K](deezire20K/)): follow the mod's `README.md` to prepare your local download first (`python3 Mods/deezire20K/scripts/deezire_compat.py`).
+   - **All-in-One Rollup** ([Vera20K Arsenal](vera20k-arsenal/)): after preparing [DeeZire 20K](deezire20K/), run the optional rollup installer:
+     ```sh
+     python3 Mods/vera20k-arsenal/install.py
+     ```
+3. Launch VERA20K, open **Options → Mods**, select a mod, and click **Use This Mod**.
 4. Select **No mod** at any time to return to the unmodded game. Your original game files are never modified.
 
 ## Licensing & Legal
 
-Root repository files are licensed under the [MIT License](LICENSE), while individual mods carry their own licenses (GPL-3.0, MPL-2.0, etc.). These mods are compliant with [VERA20K](https://github.com/YuriPlanet/vera20k), Electronic Arts, and original mod author terms (no retail or third-party assets are redistributed) — see [LEGAL.md](LEGAL.md) for more details.
+Root repository files and shared tools are licensed under the [MIT License](LICENSE), while each mod carries its own license ([MIT](vera20k-arsenal/LICENSE) for [Vera20K Arsenal](vera20k-arsenal/), [MPL-2.0](dogs-of-war/LICENSE) for [Dogs of War](dogs-of-war/), and [GPL-3.0](deezire20K/LICENSE) for [DeeZire 20K](deezire20K/)). Original _Red Alert 2 DeeZire v8.0_ assets remain freeware with all rights reserved by DeeZire. No retail EA/Westwood or third-party mod assets are redistributed — see [LEGAL.md](LEGAL.md) for full details.

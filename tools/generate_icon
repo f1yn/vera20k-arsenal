@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+set -eu
+TOOLS_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+exec uv run --project "$TOOLS_DIR" generate_icon "$@"

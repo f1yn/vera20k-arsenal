@@ -1,3 +1,4 @@
+net.wasm
 src/build/
 src/vendor/
 .DS_Store

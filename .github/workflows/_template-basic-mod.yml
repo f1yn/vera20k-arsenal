@@ -1,0 +1,68 @@
+name: "Template: Basic Mod CI/CD"
+
+on:
+  workflow_call:
+    inputs:
+      mod_dir:
+        description: Mod folder path relative to repo root
+        required: true
+        type: string
+      verify_command:
+        description: Optional validation command to run before packaging
+        required: false
+        type: string
+        default: ""
+      exclude_globs:
+        description: Space-separated relative globs to exclude from the ZIP
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    name: Validate, Package & Release (${{ inputs.mod_dir }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read mod.ini version
+        id: meta
+        uses: ./.github/actions/read-mod-version
+        with:
+          mod_dir: ${{ inputs.mod_dir }}
+          before_sha: ${{ github.event.before }}
+
+      - name: Verify mod
+        if: inputs.verify_command != ''
+        run: ${{ inputs.verify_command }}
+
+      - name: Package mod ZIP
+        id: pkg
+        uses: ./.github/actions/package-mod
+        with:
+          mod_dir: ${{ inputs.mod_dir }}
+          version: ${{ steps.meta.outputs.version }}
+          exclude_globs: ${{ inputs.exclude_globs }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mod_dir }}-v${{ steps.meta.outputs.version }}
+          path: ${{ steps.pkg.outputs.zip_path }}
+
+      - name: Create GitHub Release
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.meta.outputs.tag }}" \
+            "${{ steps.pkg.outputs.zip_path }}" \
+            --title "${{ steps.meta.outputs.name }} v${{ steps.meta.outputs.version }}" \
+            --generate-notes \
+            --target "${{ github.sha }}"

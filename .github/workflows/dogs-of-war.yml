@@ -1,0 +1,29 @@
+name: Dogs of War CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dogs-of-war/**"
+      - ".github/workflows/dogs-of-war.yml"
+      - ".github/workflows/_template-build-mod.yml"
+      - ".github/actions/**"
+  pull_request:
+    paths:
+      - "dogs-of-war/**"
+      - ".github/workflows/dogs-of-war.yml"
+      - ".github/workflows/_template-build-mod.yml"
+      - ".github/actions/**"
+  workflow_dispatch:
+
+jobs:
+  release:
+    uses: ./.github/workflows/_template-build-mod.yml
+    with:
+      mod_dir: dogs-of-war
+      setup_rust: true
+      build_command: |
+        cargo build --manifest-path dogs-of-war/wasm/Cargo.toml --target wasm32-unknown-unknown --release
+      stage_command: |
+        cp dogs-of-war/wasm/target/wasm32-unknown-unknown/release/dogs_of_war_wasm.wasm dogs-of-war/rules.wasm
+      exclude_globs: "wasm/*"

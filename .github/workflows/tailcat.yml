@@ -1,0 +1,29 @@
+name: Tailcat CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tailcat/**"
+      - ".github/workflows/tailcat.yml"
+      - ".github/workflows/_template-build-mod.yml"
+      - ".github/actions/**"
+  pull_request:
+    paths:
+      - "tailcat/**"
+      - ".github/workflows/tailcat.yml"
+      - ".github/workflows/_template-build-mod.yml"
+      - ".github/actions/**"
+  workflow_dispatch:
+
+jobs:
+  release:
+    uses: ./.github/workflows/_template-build-mod.yml
+    with:
+      mod_dir: tailcat
+      setup_go: true
+      go_version_file: tailcat/src/go.mod
+      build_command: ./tailcat/src/build.sh
+      verify_command: python3 tailcat/scripts/verify_mod.py
+      stage_command: cp tailcat/src/build/net.wasm tailcat/net.wasm
+      exclude_globs: "src/*"

@@ -1,0 +1,96 @@
+name: Read Mod Version
+description: Extract Version and Name from a mod's mod.ini and determine whether a new release should be published on main.
+
+inputs:
+  mod_dir:
+    description: Mod folder path relative to the repository root (e.g., dogs-of-war)
+    required: true
+  before_sha:
+    description: Previous commit SHA for push events (github.event.before)
+    required: false
+    default: ""
+
+outputs:
+  version:
+    description: Parsed Version= value from mod.ini
+    value: ${{ steps.parse.outputs.version }}
+  name:
+    description: Parsed Name= value from mod.ini
+    value: ${{ steps.parse.outputs.name }}
+  tag:
+    description: Release tag (<mod_dir>-v<version>)
+    value: ${{ steps.parse.outputs.tag }}
+  should_release:
+    description: "'true' when Version= changed and the tag does not yet exist"
+    value: ${{ steps.check.outputs.should_release }}
+
+runs:
+  using: composite
+  steps:
+    - id: parse
+      shell: bash
+      env:
+        MOD_DIR: ${{ inputs.mod_dir }}
+      run: |
+        python3 - <<'PY'
+        import configparser, os, pathlib, sys
+
+        mod_dir = os.environ["MOD_DIR"].strip("/")
+        ini_path = pathlib.Path(mod_dir) / "mod.ini"
+        if not ini_path.is_file():
+            sys.exit(f"Missing {ini_path}")
+
+        cfg = configparser.ConfigParser(interpolation=None)
+        cfg.read(ini_path, encoding="utf-8-sig")
+        version = cfg.get("Mod", "Version", fallback="").strip()
+        name = cfg.get("Mod", "Name", fallback=mod_dir).strip()
+        if not version:
+            sys.exit(f"Missing [Mod] Version= in {ini_path}")
+
+        tag = f"{mod_dir}-v{version}"
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            out.write(f"version={version}\n")
+            out.write(f"name={name}\n")
+            out.write(f"tag={tag}\n")
+        print(f"Mod: {name} | Version: {version} | Tag: {tag}")
+        PY
+
+    - id: check
+      shell: bash
+      env:
+        MOD_DIR: ${{ inputs.mod_dir }}
+        VERSION: ${{ steps.parse.outputs.version }}
+        TAG: ${{ steps.parse.outputs.tag }}
+        BEFORE_SHA: ${{ inputs.before_sha }}
+      run: |
+        should="false"
+        if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+          version_changed="false"
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            version_changed="true"
+          elif git cat-file -e "${BEFORE_SHA}:${MOD_DIR}/mod.ini" 2>/dev/null; then
+            prev_ver=$(git show "${BEFORE_SHA}:${MOD_DIR}/mod.ini" | python3 -c '
+        import configparser, sys
+        cfg = configparser.ConfigParser(interpolation=None)
+        cfg.read_string(sys.stdin.read())
+        print(cfg.get("Mod", "Version", fallback="").strip())
+        ')
+            if [ "$prev_ver" != "$VERSION" ]; then
+              version_changed="true"
+            fi
+          else
+            version_changed="true"
+          fi
+
+          if [ "$version_changed" = "true" ]; then
+            if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Tag ${TAG} already exists; skipping release."
+            else
+              should="true"
+            fi
+          else
+            echo "Version= unchanged (${VERSION}); skipping release."
+          fi
+        fi
+        echo "should_release=${should}" >> "$GITHUB_OUTPUT"
+        echo "should_release=${should}"

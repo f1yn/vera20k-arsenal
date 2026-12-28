@@ -1,8 +1,0 @@
-# Deny-by-default: track only the deterministic rollup recipe, docs, and installer.
-/*
-!/LICENSE
-!/README.md
-!/docs/
-!/pack.toml
-!/install.py
-!/.gitignore

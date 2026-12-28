@@ -11,11 +11,13 @@ Custom mods, zero-asset-redistribution compatibility setups, and shared modding 
 | Name | Type | License | Description |
 | --- | --- | --- | --- |
 | [Dogs of War](dogs-of-war/) | Native | [MPL-2.0](dogs-of-war/LICENSE) | Enables 3-tier veterancy on base Attack Dogs and adds Tier-3 Battle Lab Super Dogs for Allies, Soviets, and Yuri with custom cameos, Ares palettes, and sandboxed Wasm abilities. |
+| [Tailcat](tailcat/) | Network Transport | [BSD-3-Clause](https://github.com/tailscale/tailcat/blob/main/LICENSE) | Self-contained Wasm network transport (`net.wasm`) wrapping [`github.com/tailscale/tailcat`](https://github.com/tailscale/tailcat) for control-plane-free WireGuard P2P LAN hosting and Direct Connect. |
 | [DeeZire 20K](deezire20K/) | Conversion | [GPL-3.0](deezire20K/LICENSE) | Local compatibility setup and deterministic normalizer for running _Red Alert 2 DeeZire v8.0_ in VERA20K (transforms a user-supplied copy locally; no game or mod assets bundled). |
 
 ### Mod Types
 
 - **Native**: Built specifically for VERA20K (including VERA20K-native features, layered `[$Include]` deltas, and sandboxed Wasm modules). Ready to play directly after cloning.
+- **Network Transport**: Supplies a self-contained `net.wasm` plugin declared via `[NetTransport]` in `mod.ini` for VERA20K's `vera:net@1.0` transport surface. Excluded from gameplay rules digests so it works standalone or stacked in Multi-Mod Mode.
 - **Conversion**: Compatibility ports, normalizers, or adaptation setups for running existing _Red Alert 2_ / _Yuri's Revenge_ mods in VERA20K from a user-supplied local download.
 - **Basic**: Lightweight INI, rules, or data-only mods.
 

@@ -104,8 +104,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          notes_args=(--generate-notes)
+          if [ -n "${{ steps.meta.outputs.prev_tag }}" ]; then
+            notes_args+=(--notes-start-tag "${{ steps.meta.outputs.prev_tag }}")
+          fi
           gh release create "${{ steps.meta.outputs.tag }}" \
             "${{ steps.pkg.outputs.zip_path }}" \
             --title "${{ steps.meta.outputs.name }} v${{ steps.meta.outputs.version }}" \
-            --generate-notes \
+            "${notes_args[@]}" \
             --target "${{ github.sha }}"

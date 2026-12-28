@@ -17,9 +17,15 @@ outputs:
   name:
     description: Parsed Name= value from mod.ini
     value: ${{ steps.parse.outputs.name }}
+  slug:
+    description: Slugified Name= value from mod.ini
+    value: ${{ steps.parse.outputs.slug }}
   tag:
-    description: Release tag (<mod_dir>-v<version>)
+    description: Release tag (<slug(Name)>-v<Version>), derived strictly from mod.ini
     value: ${{ steps.parse.outputs.tag }}
+  prev_tag:
+    description: Previous release tag for this mod (if any), for scoped release notes
+    value: ${{ steps.check.outputs.prev_tag }}
   should_release:
     description: "'true' when Version= changed and the tag does not yet exist"
     value: ${{ steps.check.outputs.should_release }}
@@ -33,7 +39,7 @@ runs:
         MOD_DIR: ${{ inputs.mod_dir }}
       run: |
         python3 - <<'PY'
-        import configparser, os, pathlib, sys
+        import configparser, os, pathlib, re, sys
 
         mod_dir = os.environ["MOD_DIR"].strip("/")
         ini_path = pathlib.Path(mod_dir) / "mod.ini"
@@ -43,16 +49,23 @@ runs:
         cfg = configparser.ConfigParser(interpolation=None)
         cfg.read(ini_path, encoding="utf-8-sig")
         version = cfg.get("Mod", "Version", fallback="").strip()
-        name = cfg.get("Mod", "Name", fallback=mod_dir).strip()
+        name = cfg.get("Mod", "Name", fallback="").strip()
         if not version:
             sys.exit(f"Missing [Mod] Version= in {ini_path}")
+        if not name:
+            sys.exit(f"Missing [Mod] Name= in {ini_path}")
 
-        tag = f"{mod_dir}-v{version}"
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        if not slug:
+            sys.exit(f"[Mod] Name={name!r} in {ini_path} produced an empty tag slug")
+
+        tag = f"{slug}-v{version}"
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             out.write(f"version={version}\n")
             out.write(f"name={name}\n")
+            out.write(f"slug={slug}\n")
             out.write(f"tag={tag}\n")
-        print(f"Mod: {name} | Version: {version} | Tag: {tag}")
+        print(f"Mod: {name} | Slug: {slug} | Version: {version} | Tag: {tag}")
         PY
 
     - id: check
@@ -60,9 +73,13 @@ runs:
       env:
         MOD_DIR: ${{ inputs.mod_dir }}
         VERSION: ${{ steps.parse.outputs.version }}
+        SLUG: ${{ steps.parse.outputs.slug }}
         TAG: ${{ steps.parse.outputs.tag }}
         BEFORE_SHA: ${{ inputs.before_sha }}
       run: |
+        prev_tag=$(git tag --list "${SLUG}-v*" --sort=-v:refname | head -n 1 || true)
+        echo "prev_tag=${prev_tag}" >> "$GITHUB_OUTPUT"
+
         should="false"
         if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
           version_changed="false"
@@ -93,4 +110,4 @@ runs:
           fi
         fi
         echo "should_release=${should}" >> "$GITHUB_OUTPUT"
-        echo "should_release=${should}"
+        echo "should_release=${should} | prev_tag=${prev_tag:-none}"

@@ -139,6 +139,7 @@ func veraNetHostStart(primaryPort, alternatePort int32) int32 {
 	_ = veraNetStop()
 	ctx, cancel := context.WithCancel(context.Background())
 	srv := &tailcat.Server{}
+	tailcat.SetServerTransport(srv, veraPacketListener{}, dialVeraTCP)
 	mu.Lock()
 	activeServer = srv
 	cancelCtx = cancel
@@ -198,6 +199,7 @@ func veraNetConnect(addrPtr, addrLen int32) int32 {
 	_ = veraNetStop()
 	ctx, cancel := context.WithCancel(context.Background())
 	client := tailcat.NewClient(addr)
+	tailcat.SetClientTransport(client, veraPacketListener{}, dialVeraTCP)
 	mu.Lock()
 	activeClient = client
 	cancelCtx = cancel

@@ -52,9 +52,9 @@ Mods/dogs-of-war/
 [Mod]
 Name=Dogs of War
 Version=0.1.0
-Author=Flynn (@f1yn)
+Author=Flynn (https://github.com/f1yn)
 About=Dogs, but ready for war! Enables dog promotions and Tier-3 Battle Lab Super Dogs for Allies, Soviets, and Yuri with enhanced abilities.
-Terms=Mod scripts, INI deltas, Wasm module, and custom cameos are open-source; requires your own copy of Red Alert 2: Yuri's Revenge.
+Terms=Licensed under MPL-2.0 (see LICENSE). Mod scripts, INI deltas, Wasm module, and custom cameos are open-source; requires your own copy of Red Alert 2: Yuri's Revenge.
 
 [Files]
 Rules=dow-rules.ini

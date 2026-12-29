@@ -11,7 +11,7 @@ Custom mods, zero-asset-redistribution compatibility setups, and shared modding 
 | Name | Type | License | Description |
 | --- | --- | --- | --- |
 | [Dogs of War](dogs-of-war/) | Native | [MPL-2.0](dogs-of-war/LICENSE) | Enables 3-tier veterancy on base Attack Dogs and adds Tier-3 Battle Lab Super Dogs for Allies, Soviets, and Yuri with custom cameos, Ares palettes, and sandboxed Wasm abilities. |
-| [Tailcat](tailcat/) | Network Transport | [BSD-3-Clause](https://github.com/tailscale/tailcat/blob/main/LICENSE) | Self-contained Wasm network transport (`net.wasm`) wrapping [`github.com/tailscale/tailcat`](https://github.com/tailscale/tailcat) for control-plane-free WireGuard P2P LAN hosting and Direct Connect. |
+| [Tailcat](tailcat/) | Network Transport | [MIT / BSD-3-Clause](tailcat/LICENSE) | Self-contained Wasm network transport (`net.wasm`) wrapping [`github.com/tailscale/tailcat`](https://github.com/tailscale/tailcat) for control-plane-free WireGuard P2P LAN hosting and Direct Connect. |
 | [DeeZire 20K](deezire20K/) | Conversion | [GPL-3.0](deezire20K/LICENSE) | Local compatibility setup and deterministic normalizer for running _Red Alert 2 DeeZire v8.0_ in VERA20K (transforms a user-supplied copy locally; no game or mod assets bundled). |
 
 ### Mod Types
@@ -47,4 +47,4 @@ Mod-specific scripts live alongside their target mod ([deezire20K/scripts/](deez
 
 ## Licensing & Legal
 
-Root repository files and shared tools are licensed under the [MIT License](LICENSE), while each mod carries its own license ([MPL-2.0](dogs-of-war/LICENSE) for [Dogs of War](dogs-of-war/), and [GPL-3.0](deezire20K/LICENSE) for [DeeZire 20K](deezire20K/)). Original _Red Alert 2 DeeZire v8.0_ assets remain freeware with all rights reserved by DeeZire. No retail EA/Westwood or third-party mod assets are redistributed — see [LEGAL.md](LEGAL.md) for full details.
+Root repository files and shared tools are licensed under the [MIT License](LICENSE), while each mod carries its own license ([MPL-2.0](dogs-of-war/LICENSE) for [Dogs of War](dogs-of-war/), [MIT / BSD-3-Clause](tailcat/LICENSE) for [Tailcat](tailcat/), and [GPL-3.0](deezire20K/LICENSE) for [DeeZire 20K](deezire20K/)). Original _Red Alert 2 DeeZire v8.0_ assets remain freeware with all rights reserved by DeeZire. No retail EA/Westwood or third-party mod assets are redistributed — see [LEGAL.md](LEGAL.md) for full details.

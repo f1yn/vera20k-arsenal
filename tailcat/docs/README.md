@@ -1,6 +1,6 @@
 # Tailcat Network Transport — Documentation (`docs`)
 
-Source-of-truth design and engineering documentation for the **Tailcat** mod (`Mods/tailcat`), a self-contained VERA20K network transport mod wrapping [`github.com/tailscale/tailcat`](https://github.com/tailscale/tailcat) as a sandboxed Wasm transport module (`net.wasm`), together with the two prerequisite VERA20K engine feature branches.
+Source-of-truth design and engineering documentation for the **Tailcat** mod (`Mods/tailcat`), a self-contained VERA20K network transport mod wrapping [`github.com/tailscale/tailcat`](https://github.com/tailscale/tailcat) as a sandboxed Wasm transport module (`net.wasm`), together with its prerequisite VERA20K engine surface (`feature/mod-net-surface-and-lan-ux`).
 
 ## Documents
 

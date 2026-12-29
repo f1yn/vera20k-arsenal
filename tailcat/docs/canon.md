@@ -36,37 +36,32 @@
 
 | Phase | Target Repo & Branch | Owner | Deliverable |
 | --- | --- | --- | --- |
-| **Phase 1** | `YuriPlanet/vera20k` (`feature/lan-clipboard-address`) | VERA20K Engine | Standalone **Copy Address** button under **Game Options** on LAN Host (`MODERN_HOST_PAGE`), **From Clipboard** button in the Direct Connect modal, and the `LanService::lan_share_address()` seam. |
-| **Phase 2** | `YuriPlanet/vera20k` (`feature/wasm-net-transport`) | VERA20K Engine | Transport-agnostic `[NetTransport]` manifest support, explicit user consent, `net.wasm` worker runtime (`vera:net@1.0` + minimal WASI preview1 shim on Wasmtime 51), `10.200.0.0/16` virtual routing in `UdpIo`, `UNCOMPARED` / Multi-Mod rules isolation, and the **`Connect using <Name>`** checkbox in Direct Connect. |
-| **Phase 3** | `f1yn/vera20k-arsenal` (`Mods/tailcat/`) | Self-Contained Mod | `Mods/tailcat/` packaging `mod.ini`, `LICENSE`, and `net.wasm` compiled from Go `GOOS=wasip1 GOARCH=wasm` wrapping upstream `github.com/tailscale/tailcat` (Milestone 3a: DERP-relayed WireGuard; Milestone 3b: `magicsock` direct UDP hole-punching). |
+| **Phase 1** | `YuriPlanet/vera20k` (`feature/mod-net-surface-and-lan-ux`, Commit 1) | VERA20K Engine | Standalone **Copy Address** button under **Game Options** on LAN Host (`MODERN_HOST_PAGE`), **From Clipboard** button in the Direct Connect modal, and the `LanService::lan_share_address()` seam. |
+| **Phase 2** | `YuriPlanet/vera20k` (`feature/mod-net-surface-and-lan-ux`, Commits 2–4) | VERA20K Engine | Transport-agnostic `[NetTransport]` manifest support, `net.wasm` worker runtime (`vera:net@1.0` + minimal WASI preview1 shim on Wasmtime 51 with OS CSPRNG, memory limits, and epoch interruption), direct `UdpIo` ↔ `NetTransportIo` `10.200.0.0/16` routing, non-broadcast unicast `GameQuery` & loading progress, `UNCOMPARED` / Multi-Mod rules isolation, stream-safe ready/error notices, and the **`Connect using <Name>`** checkbox in Direct Connect. |
+| **Phase 3** | `f1yn/vera20k-arsenal` (`Mods/tailcat/`) | Self-Contained Mod | `Mods/tailcat/` packaging `mod.ini`, `LICENSE`, `README.md`, and `net.wasm` compiled from Go `GOOS=wasip1 GOARCH=wasm` (`-buildmode=c-shared` reactor) wrapping upstream `github.com/tailscale/tailcat` (Milestone 3a: DERP-relayed WireGuard + simulated E2E test; Milestone 3b: `magicsock` direct UDP hole-punching). |
 
 ---
 
 ## 3. Settled Design Decisions
 
 - **No Tailcat in Main App:** Tailcat code and licensing stay strictly inside `Mods/tailcat/`; VERA20K exposes only a generic Wasm transport ABI (`vera:net@1.0`).
-- **Two Separate Engine Feature Branches:** Phase 1 (clipboard controls) lands independently as a low-blast-radius standalone PR; Phase 2 (Wasm net transport runtime) follows on a separate branch.
-- **Direct Connect "From Clipboard" Behavior:** Pastes clipboard text into the Direct Connect input box so the user can inspect or edit before clicking **OK** (does not auto-submit).
-- **Host "Copy Address" Stream Safety:** Never renders the host's IP or Tailcat address onscreen or in chat.
-- **Primary `net.wasm` Build Strategy:** Compile a Go `GOOS=wasip1 GOARCH=wasm` wrapper directly around upstream `github.com/tailscale/tailcat` (using Go 1.24+ `//go:wasmimport` and `//go:wasmexport`), backed by `vera:net@1.0` socket imports and a minimal WASI preview1 runtime shim (clock, CSPRNG, bounded log only — zero filesystem/env/exec).
-- **Deterministic Sandbox Isolation:** `rules.wasm` and `ui.wasm` are untouched. `net.wasm` runs on an I/O worker thread, is never hashed into match state or replays, and requires explicit per-mod SHA-256 user consent before making network calls.
-- **Transport-Neutral Rules Digest:** `net.wasm` is listed in `UNCOMPARED` (`src/app/mod_files.rs`), so transport mods do not trigger gameplay rules mismatches across peers.
-
-### Open Decisions to Finalize Before Implementation
-
-1. **Phase 1 default address format:** Primary local IPv4 (falling back to IPv6 on IPv6-only hosts), omitting `:1234` on the default LAN port.
-2. **Phase 1 "From Clipboard" button placement:** Left-aligned directly under the Direct Connect address input (`y = 68` DLU, leaving `y = 88..120` for Phase 3's transport checkbox), vs. inline to the right of the input.
-3. **Phase 3 auto-tick on paste:** Whether clicking **From Clipboard** with a string matching `[NetTransport] AddressPrefix=` (e.g. `tc`) automatically checks **`Connect using Tailcat`** (still editable before clicking **OK**).
-4. **Phase 2 Multi-Mod conflict policy:** Whether enabling two mods that both declare `[NetTransport]` refuses startup with an explicit conflict error (recommended) or lets the highest-precedence layer win.
+- **Scoped Engine Commit Split:** Phase 1 (clipboard controls), Phase 2 (`vera:net@1.0` Wasm net transport runtime), Multi-Mod load-order mismatch notices, and the security hardening pass live as discrete, independently-validated commits on `feature/mod-net-surface-and-lan-ux` with `0` changed public API signatures.
+- **Direct Connect "From Clipboard" Behavior:** Pastes the sanitized first non-empty line (capped at 2048 bytes) into the Direct Connect input box so the user can inspect or edit before clicking **OK** (does not auto-submit), and automatically checks **`Connect using <Name>`** when the pasted address matches `[NetTransport] AddressPrefix=`.
+- **Direct Connect Layout:** **From Clipboard** sits flush with the left edge of the address input (`(34, 68, 83, 15)` DLU); **`Connect using <Name>`** sits on the same row bound to the right edge of the input (`(138, 69, 130, 14)` DLU).
+- **Host "Copy Address" Stream Safety:** Never renders the host's IP or Tailcat address onscreen or in chat. When a `[NetTransport]` mod is declared, Copy Address never falls back to the local LAN IP (even if loading fails) and emits a local-only ready notice once bootstrapping completes.
+- **Primary `net.wasm` Build Strategy:** Compile a Go `GOOS=wasip1 GOARCH=wasm` `-buildmode=c-shared` reactor wrapper around upstream `github.com/tailscale/tailcat` (using Go 1.27 `//go:wasmimport` and `//go:wasmexport`), backed by `vera:net@1.0` socket imports, Mozilla fallback root CAs (`x509roots/fallback`), and a minimal WASI preview1 runtime shim (clock, OS CSPRNG via `getrandom`, bounded log, and safe no-filesystem error stubs).
+- **Deterministic Sandbox Isolation:** `rules.wasm` and `ui.wasm` are untouched. `net.wasm` runs on a dedicated worker thread, is never hashed into match state or replays, and is opted into by enabling the mod in **Options → Mods** (which displays `About=` and `Terms=` and restarts the game).
+- **Transport-Neutral Rules Digest & Multi-Mod Policy:** `net.wasm` is listed in `UNCOMPARED` (`src/app/mod_files.rs`), pure `[NetTransport]` mods stage only their transport module in Multi-Mod stacks, and enabling more than one `[NetTransport]` mod is refused with an explicit conflict error.
+- **Default Address Format (No Transport Mod):** Primary local IPv4 (falling back to IPv6 on IPv6-only hosts), omitting `:1234` on the default LAN port.
 
 ---
 
 ## 4. Security & Trust Invariants
 
-1. **Explicit User Consent:** A mod carrying `[NetTransport]` cannot open sockets or execute `net.wasm` until the player explicitly approves `(mod_folder, sha256(net.wasm))`; changing `net.wasm` invalidates prior consent.
-2. **No Host OS Escape:** `net.wasm` receives zero filesystem, environment, argument, or subprocess capabilities. WASI preview1 exposes only clock, CSPRNG, timer polling, and bounded stdout/stderr logging.
-3. **No Loopback Probing by Default:** Outbound `vera:net@1.0` UDP/TCP dials reject loopback destinations (`127.0.0.0/8`, `::1`) unless an explicit developer/test flag is set; game datagrams travel exclusively across the explicit `game_deliver_datagram` / `game_poll_outbound` ABI.
-4. **Bounded Resources & Clean Shutdown:** Socket count, linear memory, and datagram sizes are strictly capped, and Wasmtime epoch interruption guarantees `net.wasm` stops promptly when leaving LAN.
+1. **Mod-Selection Opt-In:** A `[NetTransport]` mod only runs after the player explicitly enables it in **Options → Mods** (which presents the mod's `About=` and `Terms=` and restarts the game).
+2. **No Host OS Escape:** `net.wasm` receives zero filesystem, environment, argument, or subprocess capabilities. WASI preview1 exposes only clock, OS CSPRNG (`getrandom`), timer polling, bounded stdout/stderr logging, and safe `EBADF`/`ENOENT` no-filesystem stubs required by Go 1.27 static imports.
+3. **No Loopback or Unspecified Probing by Default:** Outbound `vera:net@1.0` UDP/TCP dials normalize IPv4-mapped IPv6 and reject loopback (`127.0.0.0/8`, `::1`, `::ffff:127.0.0.1`, `localhost`, `*.localhost`) and unspecified (`0.0.0.0`, `::`) targets both pre- and post-DNS resolution unless an explicit test flag is set; game datagrams travel exclusively across `game_deliver_datagram` / `game_poll_outbound`.
+4. **Bounded Resources & Clean Shutdown:** Socket count (`32`), linear memory (`128 MiB` via `wasmtime::StoreLimitsBuilder`), TCP connect timeout (`10 s`), `tcp_write` (`256 KiB`), `fd_write` (`64` iovecs), and datagram sizes (`2048 B`) are strictly enforced, and per-store Wasmtime epoch interruption (`epoch_deadline_callback`) guarantees `net.wasm` stops promptly when leaving LAN.
 
 ---
 

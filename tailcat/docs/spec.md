@@ -1,8 +1,8 @@
 # Tailcat Network Transport — Engineering Specification (`spec.md`)
 
-**Target Engine:** VERA20K (Phase 1 `feature/lan-clipboard-address` + Phase 2 `feature/wasm-net-transport`)
+**Target Engine:** VERA20K (`feature/mod-net-surface-and-lan-ux`)
 **Mod Directory:** `Mods/tailcat/`
-**Mod Type:** Native Network Transport (`mod.ini` `[NetTransport]` + `net.wasm`)
+**Mod Type:** Network Transport (`mod.ini` `[NetTransport]` + `net.wasm`)
 
 ---
 
@@ -10,11 +10,11 @@
 
 ```text
 Mods/tailcat/
-├── .gitignore              # Ignores src/build/, .DS_Store
-├── LICENSE                 # Mod license + Tailscale BSD-3-Clause notice
-├── README.md               # Installation, usage, Multi-Mod stacking, DERP/privacy notes
+├── .gitignore              # Ignores net.wasm, src/build/, src/vendor/, .DS_Store
+├── LICENSE                 # MIT (mod wrapper) + Tailscale BSD-3-Clause notice
+├── README.md               # Installation, usage, build, E2E verification, DERP/privacy notes
 ├── mod.ini                 # VERA20K manifest ([Mod] + [NetTransport])
-├── net.wasm                # Compiled Go wasip1/wasm transport module (Phase 3 deliverable)
+├── net.wasm                # Compiled Go wasip1/wasm reactor (gitignored; built by build.sh & CI)
 ├── docs/
 │   ├── README.md
 │   ├── canon.md
@@ -23,9 +23,13 @@ Mods/tailcat/
 ├── src/                    # Go wasip1/wasm source wrapping github.com/tailscale/tailcat
 │   ├── go.mod
 │   ├── go.sum
-│   ├── main.go             # //go:wasmexport lifecycle + per-peer 10.200.0.N UDP mux
-│   ├── netshim.go          # //go:wasmimport vera:net@1.0 net.Conn / net.PacketConn adapters
-│   └── build.sh            # Reproducible GOOS=wasip1 GOARCH=wasm build script
+│   ├── main.go             # //go:wasmexport lifecycle + per-peer 10.200.0.N UDP mux + x509roots
+│   ├── netshim.go          # //go:wasmimport vera:net@1.0 TCP/HTTP/netns dialer adapters
+│   ├── e2e_test.go         # Simulated two-peer VERA20K E2E test over real Tailcat
+│   ├── shims/
+│   │   ├── pprof_wasip1.go # tsweb wasip1 compile stub
+│   │   └── netns_wasip1.go # netns/derphttp dialer hook routing through vera:net@1.0
+│   └── build.sh            # Reproducible GOOS=wasip1 GOARCH=wasm -buildmode=c-shared build script
 └── scripts/
     └── verify_mod.py       # Manifest, net.wasm import/export audit, and git hygiene checks
 ```
@@ -37,11 +41,10 @@ Mods/tailcat/
 ```ini
 [Mod]
 Name=Tailcat
-Version=0.1.0
-Author=Flynn (@f1yn)
+Version=0.2.0
+Author=Flynn (https://github.com/f1yn)
 About=Control-plane-free WireGuard P2P LAN hosting and Direct Connect via Tailcat.
-Terms=Mod wrapper is open-source; embeds github.com/tailscale/tailcat (BSD-3-Clause). Uses Tailscale's public DERP map by default unless configured otherwise.
-Needs=<VERA20K version carrying Phase 2>
+Terms=Mod wrapper licensed under MIT; wraps github.com/tailscale/tailcat (BSD-3-Clause; see LICENSE). Uses Tailscale's public DERP map by default unless configured otherwise.
 
 [NetTransport]
 Module=net.wasm
@@ -68,21 +71,20 @@ Unknown keys in `[NetTransport]` are rejected at manifest parse time (matching `
 | `src/ui/multiplayer_setup.rs` | Define `pub const COPY_ADDRESS: u16 = 0x7F25;` and `SetupAction::CopyAddress`. Add `COPY_ADDRESS` button to `MODERN_HOST_PAGE` at `dlu_top = 234` (directly beneath `GAME_OPTIONS` at `205`), gated on `CLIPBOARD_SUPPORTED`. |
 | `src/app/shell_network_setup/actions.rs` | Handle `SetupAction::CopyAddress`: query `lan_service.lan_share_address()`, write via `platform.clipboard.copy_text(&addr)`, append local-only room chat notice (`VERA:AddressCopied` or `VERA:ClipboardUnavailable`). Never include the address in UI/chat text. |
 | `src/app/lan_service.rs` | Add `pub fn lan_share_address(&self) -> Option<String>` (primary outbound IPv4 route probe with IPv6/loopback fallback; appends `:<port>` only when bound port `!= DEFAULT_LAN_PORT`). |
-| `src/ui/shell/modal.rs` | Extend `LanDirectConnectLayout` with `pub from_clipboard: RectPx` at `child_window(34, 68, 108, 15)` (scaled via `scaled_rects!`). |
-| `src/app/shell_lan.rs` | Add `DIRECT_CONNECT_FROM_CLIPBOARD` button to `direct_connect_spec()` (when `CLIPBOARD_SUPPORTED`), sync its rect in `sync_gui`, and on click paste the trimmed first non-empty line from `platform.clipboard.text()` into `DIRECT_CONNECT_ADDRESS` while keeping focus on the edit box. |
+| `src/ui/shell/modal.rs` | Extend `LanDirectConnectLayout` with `pub from_clipboard: RectPx` at `child_window(34, 68, 83, 15)` (scaled via `scaled_rects!`). |
+| `src/app/shell_lan.rs` | Add `DIRECT_CONNECT_FROM_CLIPBOARD` button to `direct_connect_spec()` (when `CLIPBOARD_SUPPORTED`), sync its rect in `sync_gui`, and on click paste the trimmed first non-empty line (capped at 2048 bytes) from `platform.clipboard.text()` into `DIRECT_CONNECT_ADDRESS` while keeping focus on the edit box (preserving `pub fn input`'s signature via `input_with_clipboard`). |
 | `src/i18n/vera20k.en.ini` | Add `VERA:CopyAddress`, `VERA:CopyAddressTooltip`, `VERA:AddressCopied`, `VERA:ClipboardUnavailable`, `VERA:FromClipboard`, `VERA:FromClipboardTooltip`. |
 
 ---
 
-## 4. Phase 2 Engine Touchpoints (`feature/wasm-net-transport`)
+## 4. Phase 2 Engine Touchpoints (`feature/mod-net-surface-and-lan-ux`)
 
 | Area | Files / Crates | Responsibility |
 | --- | --- | --- |
-| Manifest & Multi-Mod | `src/assets/mod_definition.rs`, `src/app/mod_files.rs`, `src/app/mod_additions.rs`, `src/app/multi_mod.rs` | Parse `[NetTransport]`, add transport `.wasm` to `UNCOMPARED`, skip map-addition misclassification, carry/validate `[NetTransport]` in Multi-Mod stacks. |
-| Consent Storage | `src/util/config.rs`, `src/app/shell_lan.rs` | Persist approved `(mod_id, sha256(net.wasm))` in `VERA.INI`; show consent modal before first `NetTransportWorker` startup. |
-| Wasm Net Runtime | New internal crate `crates/wasm-net` (or module under `crates/wasm-ext`) | Wasmtime 51 (`cranelift` / macOS `pulley`) instance, epoch interruption, minimal `wasi_snapshot_preview1` shim, `vera:net@1.0` host socket & datagram bridge, `NetTransportWorker` thread. |
-| Virtual UDP Bridge | `src/net/udp.rs`, `src/app/lan_service.rs` | Route `10.200.0.0/16` sends/recvs between `UdpIo` and `NetTransportWorker`; override `LanService::lan_share_address()` when host transport is ready; expose async `connect_transport_address(addr)`. |
-| Direct Connect Toggle | `src/ui/shell/modal.rs`, `src/app/shell_lan.rs`, `src/i18n/vera20k.en.ini` | Add `use_transport: RectPx` checkbox (`Connect using {name}`) at `child_window(34, 90, 234, 14)` when a `[NetTransport]` mod is active; route checked OK submissions through `NetTransportWorker::connect` instead of `resolve_direct_target`. |
+| Manifest & Multi-Mod | `src/assets/mod_definition.rs`, `src/app/mod_files.rs`, `src/app/mod_additions.rs`, `src/app/multi_mod.rs` | Parse `[NetTransport]`, add `NET.WASM` to `UNCOMPARED`, skip map-addition misclassification, carry/validate `[NetTransport]` in Multi-Mod stacks (refusing >1 transport mod and verifying pure transport mods have no loose gameplay files). |
+| Wasm Net Runtime | `crates/wasm-net` | Wasmtime 51 (`cranelift` / macOS `pulley64`) instance with in-process compiled module cache, `StoreLimitsBuilder` memory cap (`128 MiB`), per-store `epoch_deadline_callback` shutdown, OS CSPRNG (`getrandom`), DNS-validated loopback/unspecified denial, minimal `wasi_snapshot_preview1` + safe no-fs stubs, and `vera:net@1.0` host socket & datagram bridge (`NetTransportIo`). |
+| Virtual UDP Bridge & LAN Routing | `src/net/udp.rs`, `src/app/lan_service.rs`, `src/app/lan_service/{lobby,setup_room,loading}.rs` | Direct `UdpIo` ↔ `NetTransportIo` (`VirtualTransportIo`) bridge for `10.200.0.0/16` (falling through to OS UDP when detached), `same_lan_route` isolation between real IPv4 and virtual peers, non-broadcast unicast `GameQuery` and loading progress, stream-safe ready/error notices, and no LAN-IP fallback on transport load failure. |
+| Direct Connect Toggle | `src/ui/shell/modal.rs`, `src/app/shell_lan.rs`, `src/app/frontend/online_shell_render/lan_lobby.rs`, `src/i18n/vera20k.en.ini` | Add `use_transport: RectPx` checkbox (`Connect using {name}`) at `child_window(138, 69, 130, 14)` (aligned with `From Clipboard` and bound to the right edge of the input), auto-tick on `AddressPrefix` paste, and route checked OK submissions through `connect_transport` (`45 s` timeout). |
 
 ---
 
@@ -121,7 +123,8 @@ All integer error returns use negative errno-style codes (`0` or positive handle
 
 ### 5.2 Minimal `wasi_snapshot_preview1` Imports
 
-- `clock_time_get`, `random_get`, `poll_oneoff` (clock subscriptions only), `fd_write` (fd 1/2 only, line-buffered to `log` with 4 KiB line cap), `args_sizes_get`, `args_get`, `environ_sizes_get`, `environ_get`, `sched_yield`, `proc_exit`.
+- Functional runtime imports: `clock_time_get`, `random_get` (OS CSPRNG via `getrandom`), `poll_oneoff` (writes `*nevents = 0`, 1 ms sleep), `fd_write` (fd 1/2 only, max 64 iovecs, line-buffered to `log` with 4 KiB line cap), `args_sizes_get`, `args_get`, `environ_sizes_get`, `environ_get`, `sched_yield`, `proc_exit`.
+- Safe no-filesystem error stubs required by Go 1.27's static `wasip1` stdlib imports (`EBADF`/`ENOENT`, zero host filesystem access): `fd_close`, `fd_fdstat_get`, `fd_fdstat_set_flags`, `fd_filestat_get`, `fd_prestat_dir_name`, `fd_prestat_get`, `fd_read`, `fd_readdir`, `fd_sync`, `path_filestat_get`, `path_open`, `path_readlink`, `path_remove_directory`, `path_rename`, `path_unlink_file`, `sock_shutdown`.
 - All other WASI imports are rejected at module load time with a clear diagnostic naming the disallowed import.
 
 ### 5.3 Guest Exports (`net.wasm`)
@@ -142,7 +145,7 @@ All integer error returns use negative errno-style codes (`0` or positive handle
 ## 6. Licensing & Legal Hygiene
 
 - VERA20K (`YuriPlanet/vera20k`) remains `GPL-3.0-only` with zero Tailscale/Tailcat code or dependencies added.
-- `Mods/tailcat/` ships its own `LICENSE` file preserving the upstream **BSD 3-Clause License** copyright notice for `github.com/tailscale/tailcat` (and transitive Go modules as required).
+- `Mods/tailcat/` ships its own [LICENSE](../LICENSE) file combining the **MIT License** for the mod wrapper with the full upstream **BSD 3-Clause License** copyright notice for `github.com/tailscale/tailcat`.
 - `Mods/tailcat/README.md` clearly notes that Tailcat defaults to Tailscale's public rate-limited DERP relay map (`https://tailcat.dev/derpmap.json`) for initial rendezvous/fallback and documents how to point at a self-hosted DERP map if desired.
 
 ---
@@ -158,5 +161,7 @@ All integer error returns use negative errno-style codes (`0` or positive handle
    - `python -m tools.cargo_run -- test -p vera20k-wasm-net` (capability enforcement, import allowlist rejection, loopback block, epoch shutdown, synthetic loopback `net.wasm` two-peer datagram exchange).
    - `python -m tools.cargo_run -- test --lib mod_definition` / `mod_files` / `multi_mod` (`[NetTransport]` parsing, `UNCOMPARED` digest invariance, Multi-Mod conflict handling).
 3. **Phase 3 (`Mods/tailcat/`):**
-   - `python3 tailcat/scripts/verify_mod.py`: validates `mod.ini`, audits `net.wasm` imports/exports against the `vera:net@1.0` + minimal WASI allowlist, and checks git hygiene (no build artifacts or retail assets).
-   - Two-machine live acceptance test: vanilla YR + `Mods/tailcat`, and Multi-Mod stack (`Mods/dogs-of-war` + `Mods/tailcat`), confirming stream-safe **Copy Address**, **From Clipboard** + **Connect using Tailcat**, DERP bootstrap, direct UDP upgrade, and full match sync.
+   - `./tailcat/src/build.sh`: compiles `build/net.wasm` and auto-stages `tailcat/net.wasm`.
+   - `python3 tailcat/scripts/verify_mod.py`: validates `mod.ini`, audits `net.wasm` imports/exports against the `vera:net@1.0` + minimal WASI allowlist, and checks git hygiene.
+   - `(cd tailcat/src && go test -v -count=1 -mod=vendor -run TestSimulatedVERA20kE2E .)`: simulated two-peer VERA20K UDP `1234`/`1236` host & client E2E over real Tailcat DERP + WireGuard (peer-IP normalization, bidirectional chat, 64×475B map burst).
+   - Two-machine live acceptance test: vanilla YR + `Mods/tailcat`, and Multi-Mod stack (`Mods/dogs-of-war` + `Mods/tailcat`), confirming stream-safe **Copy Address**, **From Clipboard** + **Connect using Tailcat**, bidirectional chat, map/INI transfer, loading progress, and synchronized lockstep match play.

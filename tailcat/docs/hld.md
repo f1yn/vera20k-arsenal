@@ -1,6 +1,6 @@
 # Tailcat Network Transport — High-Level Design (`hld.md`)
 
-**Baseline Engine Revision:** `YuriPlanet/vera20k` `upstream-main` (`589516cd7d` — includes dual-stack IPv4/IPv6 LAN sockets `#7133`, IPv6 Direct Connect `#7134`, and hard-linked Multi-Mod stacks `#7137`).
+**Baseline Engine Revision:** `YuriPlanet/vera20k` `upstream-main` (`e7a0f57bca` — includes dual-stack IPv4/IPv6 LAN sockets `#7133`, IPv6 Direct Connect `#7134`, and hard-linked Multi-Mod stacks `#7137`).
 
 ---
 
@@ -72,8 +72,8 @@ flowchart TB
 +--------------------------------------------------+
 |  Address or hostname                  (34,28)    |
 |  [__________________________________] (34,47)    |
-|  [ From Clipboard ]                   (34,68)    |
-|  [ ] Connect using Tailcat  (Phase 3) (34,90)    |
+|  [ From Clipboard ]  [ ] Connect using Tailcat   |
+|       (34,68,83,15)       (138,69,130,14)        |
 |                                                  |
 |    [ OK ] (33,128)        [ Cancel ] (184,128)   |
 +--------------------------------------------------+
@@ -123,11 +123,12 @@ flowchart TB
 ### 3.4 Consent, Manifest & Multi-Mod Integration
 
 - **Manifest (`src/assets/mod_definition.rs`):** Parse `[NetTransport]` (`Module`, `Name`, optional `AddressPrefix`). Reject paths/wildcards in `Module` (same basename validation as `[Files]`).
-- **Consent Gate:** Store approved `(mod_id, sha256)` entries in `VERA.INI` (e.g., `[NetTransportConsent]`). Entering LAN with an unapproved or modified `net.wasm` displays a clear confirmation modal explaining that the mod requests outbound network access; declining keeps native LAN active without loading `net.wasm`.
+- **Opt-In Model:** Enabling the mod in **Options → Mods** (which presents `About=` and `Terms=` and restarts the game) serves as user opt-in; no separate runtime modal or `VERA.INI` consent store is required.
+- **Direct Channel Bridge & Non-Broadcast Unicast:** `UdpIo` binds directly to `NetTransportIo` (`VirtualTransportIo` trait) so its background `IoPump` exchanges datagrams across lobby, setup, map transfer, synchronous loading, and live lockstep with zero main-thread copying. `setup_room.rs` (`GameQuery`) and `loading.rs` (`progress_packets`) unicast to `10.200.0.0/16` peers alongside IPv6 peers, and `same_lan_route` prevents mixing real IPv4 LAN peers and virtual `10.200.0.0/16` peers in one room.
 - **Rules Digest & Multi-Mod (`src/app/mod_files.rs`, `src/app/multi_mod.rs`, `src/app/mod_additions.rs`):**
-  - Exclude the declared transport module from `FileList::digest` (`UNCOMPARED`).
+  - Exclude `net.wasm` from `FileList::digest` (`UNCOMPARED`).
   - Prevent a `[NetTransport]`-only mod folder from being misclassified as a map-additions INI folder.
-  - Propagate `[NetTransport]` across hard-linked Multi-Mod stacks (`#7137`), enforcing the conflict policy when two mods both declare `[NetTransport]`.
+  - Propagate `[NetTransport]` across hard-linked Multi-Mod stacks (`#7137`), refusing >1 `[NetTransport]` mod with an explicit conflict error, and staging only the transport `.wasm` for pure transport mods (verified to contain no loose gameplay files).
 
 ---
 
@@ -172,8 +173,8 @@ sequenceDiagram
 
 | Risk | Likelihood | Impact | Mitigation / Fallback |
 | --- | --- | --- | --- |
-| **`tailscale.com` `GOOS=wasip1` compile gaps:** Upstream `tailscale/tailcat` currently builds Wasm only for `GOOS=js` (`pickregion_js.go`). | Low (validated by spike) | Low | **Resolved in Day-1 spike (2026-12-28):** `github.com/tailscale/tailcat v0.8.1`, `tailscale.com`, `wireguard-go`, and `gvisor` compile cleanly on Go 1.27.4 `GOOS=wasip1 GOARCH=wasm` into a **19 MB** `net.wasm` with only **one** missing stub (`tailscale.com/tsweb/pprof_wasip1.go`, supplied via `tailcat/src/shims/pprof_wasip1.go` + `build.sh`). Note that Go 1.27's `wasip1` stdlib statically imports 11 additional `wasi_snapshot_preview1` fs/fd symbols (`fd_close`, `fd_fdstat_get`, `fd_fdstat_set_flags`, `fd_filestat_get`, `fd_prestat_dir_name`, `fd_prestat_get`, `fd_read`, `fd_readdir`, `path_filestat_get`, `path_open`, `path_readlink`) which `crates/wasm-net` should stub as `EBADF`/`ENOSYS`/`ENOENT` (zero filesystem access) rather than rejecting at load time. |
-| **Go `wasip1` binary size & memory footprint:** Upstream `js/wasm` `main.wasm` is ~27 MB uncompressed (~6–8 MB compressed) and uses gVisor netstack. | Medium | Medium | Strip unused Tailscale features via `ts_omit_*` tags (`ssh`, `gro`, `androidbin`, `useproxy`, `qrcodes`) and `-ldflags="-s -w"`; allow up to 128 MiB linear memory for `net.wasm` (separate from `rules.wasm`'s 32 MiB cap). |
-| **Hardened macOS Pulley throughput:** macOS interprets Cranelift Pulley bytecode for Wasmtime 51. WireGuard crypto inside Pulley could increase CPU per packet. | Medium | Medium | Benchmark packet RTT & CPU during Milestone 3a/3b on macOS Pulley; if pure-Go WireGuard inside Pulley is a bottleneck, evaluate optional host AEAD/X25519 crypto helpers in `vera:net@1.1` (still transport-agnostic) or Rust/SIMD tuning. |
-| **Async connect latency vs. Direct Connect timeout:** Fetching `derpmap.json` + DERP handshake may take 1–4 seconds on cold start. | Low | Low | Reuse `shell_lan.rs`'s existing non-blocking `direct_resolve` worker + `Esc`-cancel flow, with a transport-appropriate resolve timeout (e.g., 15 s) and clear status feedback. |
+| **`tailscale.com` `GOOS=wasip1` compile gaps:** Upstream `tailscale/tailcat` currently builds Wasm only for `GOOS=js` (`pickregion_js.go`). | Low (resolved) | Low | **Resolved:** `github.com/tailscale/tailcat v0.8.1`, `tailscale.com`, `wireguard-go`, and `gvisor` compile cleanly on Go 1.27.4 `GOOS=wasip1 GOARCH=wasm` (`-buildmode=c-shared` reactor, `27.6 MiB`) using two tiny vendor shims (`shims/pprof_wasip1.go` and `shims/netns_wasip1.go`) plus Mozilla fallback roots (`x509roots/fallback`). Go 1.27's `wasip1` stdlib statically imports 16 fs/fd `wasi_snapshot_preview1` symbols, which `crates/wasm-net` stubs to `EBADF`/`ENOENT` (zero filesystem access). |
+| **Go `wasip1` binary size & memory footprint:** Upstream `js/wasm` `main.wasm` is ~27 MB uncompressed (~6–8 MB compressed) and uses gVisor netstack. | Medium | Medium | Strip unused Tailscale features via `ts_omit_*` tags (`ssh`, `gro`, `androidbin`, `useproxy`, `qrcodes`) and `-ldflags="-s -w"`; enforce `128 MiB` linear memory via `wasmtime::StoreLimitsBuilder` (separate from `rules.wasm`'s 32 MiB cap), and cache compiled `(Engine, Module)` in-process so re-entering Network is instant. |
+| **Hardened macOS Pulley throughput:** macOS interprets Cranelift Pulley bytecode for Wasmtime 51. WireGuard crypto inside Pulley could increase CPU per packet. | Low (measured) | Medium | Adaptive worker sleep (`0 ms` during active I/O, `4 ms` idle), reusable host scratch buffers, and `1–4 ms` backoff in `netshim.go` deliver 32–64 packet bursts in `76–132 ms` and private lockstep ticks in `~43–198 ms` on Apple Silicon Pulley64. |
+| **Async connect latency vs. Direct Connect timeout:** Cold Pulley compilation (~10–15 s) + `derpmap.json` fetch + DERP handshake may exceed 10 s on first visit. | Low (resolved) | Low | Reuse `shell_lan.rs`'s non-blocking `direct_resolve` worker + `Esc`-cancel flow with a `45 s` `TRANSPORT_CONNECT_TIMEOUT` and background compilation started on entering the LAN lobby. |
 | **Dual UDP port mapping (`1234` + `1236`):** VERA20K binds both primary and alternate UDP sockets. | Low | Medium | Preserve `(src_port, dst_port)` on every `vera:net@1.0` game datagram so `Mods/tailcat` routes both `1234` and `1236` over the peer's WireGuard tunnel. |

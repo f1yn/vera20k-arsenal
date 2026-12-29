@@ -12,6 +12,7 @@ import (
 	"unsafe"
 
 	"github.com/tailscale/tailcat"
+	_ "golang.org/x/crypto/x509roots/fallback"
 )
 
 //go:wasmimport vera:net@1.0 net_set_share_address
@@ -167,7 +168,11 @@ func veraNetHostStart(primaryPort, alternatePort int32) int32 {
 						return
 					}
 					mu.Lock()
-					peerV4 := assignPeerIPLocked(conn.RemoteAddr().String())
+					peerKey := conn.RemoteAddr().String()
+					if host, _, err := net.SplitHostPort(peerKey); err == nil {
+						peerKey = host
+					}
+					peerV4 := assignPeerIPLocked(peerKey)
 					mu.Unlock()
 					registerPeerConn(peerV4, port, conn)
 					go pumpInbound(peerV4, port, conn)
@@ -215,7 +220,7 @@ func veraNetConnect(addrPtr, addrLen int32) int32 {
 
 //go:wasmexport vera_net_poll
 func veraNetPoll(_ int64) int32 {
-	for i := 0; i < 64; i++ {
+	for i := 0; i < 512; i++ {
 		hdrPtr := int32(uintptr(unsafe.Pointer(&outboundHdr[0])))
 		dataPtr := int32(uintptr(unsafe.Pointer(&outboundBuf[0])))
 		n := hostPollOutbound(hdrPtr, dataPtr, int32(len(outboundBuf)))

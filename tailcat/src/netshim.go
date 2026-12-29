@@ -12,6 +12,8 @@ import (
 	"sync"
 	"time"
 	"unsafe"
+
+	"tailscale.com/net/netns"
 )
 
 const (
@@ -96,6 +98,7 @@ func (c *veraNetConn) Read(p []byte) (int, error) {
 		return 0, nil
 	}
 	ptr := int32(uintptr(unsafe.Pointer(&p[0])))
+	backoffMs := 1
 	for {
 		c.mu.Lock()
 		if c.closed {
@@ -118,7 +121,10 @@ func (c *veraNetConn) Read(p []byte) (int, error) {
 		if !dead.IsZero() && time.Now().After(dead) {
 			return 0, osTimeoutError{}
 		}
-		hostNetWait(2)
+		time.Sleep(time.Duration(backoffMs) * time.Millisecond)
+		if backoffMs < 4 {
+			backoffMs++
+		}
 	}
 }
 
@@ -149,7 +155,7 @@ func (c *veraNetConn) Write(p []byte) (int, error) {
 		if !dead.IsZero() && time.Now().After(dead) {
 			return total, osTimeoutError{}
 		}
-		hostNetWait(2)
+		time.Sleep(1 * time.Millisecond)
 	}
 	return total, nil
 }
@@ -180,9 +186,11 @@ func (osTimeoutError) Temporary() bool { return true }
 // installVeraHTTPTransport routes Go's default HTTP client (used by
 // tailcat.FetchDERPMap) through vera:net@1.0 TCP handles.
 func installVeraHTTPTransport() {
+	netns.SetVeraDialFunc(dialVeraTCP)
 	http.DefaultTransport = &http.Transport{
 		DialContext:           dialVeraTCP,
 		ForceAttemptHTTP2:     false,
+		DisableKeepAlives:     true,
 		MaxIdleConns:          8,
 		IdleConnTimeout:       30 * time.Second,
 		TLSHandshakeTimeout:   15 * time.Second,

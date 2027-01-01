@@ -29,6 +29,7 @@ Shared utilities live in [tools/](tools/) (see [tools/README.md](tools/README.md
 | --- | --- |
 | [`generate_icon`](tools/README.md#generate_icon) | Generates authentic `60×48` (or optional `120×96` 2×) Westwood-style sidebar cameo PNGs with exact 5px cameo lettering, edge bevel, and rounded corners (`uv`-managed in `tools/uv.lock`). |
 | [`compose_rollup`](tools/README.md#compose_rollup) | Pure-Python deterministic rollup builder that composes a `pack.toml` base + delta layers into one playable VERA20K mod with collision checks and `strings.ini`/`[Extensions]` merging. Retained for optional on-disk rollups; not currently used by any mod in this repository. |
+| [`vera-reveal`](tools/README.md#vera-reveal) | Graph-first **Software Topography & HLD Architecture Workbench** for VERA20K (`vinext`, WebGL2, off-thread ELK.js, Rust syntax highlighting, PR Blast Radius slicing, Cut-Plane workbench, and unlimited-default Atlas Packets). Live demo: [vera-reveal.flyn.workers.dev](https://vera-reveal.flyn.workers.dev). |
 
 Mod-specific scripts live alongside their target mod ([deezire20K/scripts/](deezire20K/scripts/) and [dogs-of-war/scripts/](dogs-of-war/scripts/)).
 

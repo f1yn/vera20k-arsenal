@@ -1,0 +1,39 @@
+{
+	"name": "vera-reveal",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "node scripts/dev-local.mjs",
+		"build": "vinext build && node -e \"const fs=require('node:fs');if(fs.existsSync('assets/reveal/reveal-meta.json')){fs.rmSync('dist/client/reveal',{recursive:true,force:true});fs.cpSync('assets/reveal','dist/client/reveal',{recursive:true});}\"",
+		"start": "vinext start",
+		"typecheck": "tsc --noEmit",
+		"lint": "oxlint .",
+		"format": "oxfmt .",
+		"format:check": "oxfmt --check .",
+		"test": "vitest run",
+		"index:export": "python3 indexer/export_reveal.py --root ../../../ --out assets/reveal",
+		"dry-run": "wrangler deploy --dry-run"
+	},
+	"dependencies": {
+		"@cloudflare/vite-plugin": "^1.72.4",
+		"elkjs": "^0.12.2",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"react-server-dom-webpack": "^19.3.1",
+		"vinext": "^1.4.9",
+		"vite": "^8.4.6"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261229.1",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-rsc": "^0.5.41",
+		"oxfmt": "^0.85.0",
+		"oxlint": "^1.100.0",
+		"sass": "^1.109.0",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.177.0"
+	}
+}

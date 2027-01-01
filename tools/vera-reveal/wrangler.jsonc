@@ -1,0 +1,19 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "vera-reveal",
+	"main": "./src/server/worker-entry.ts",
+	"compatibility_date": "2026-12-31",
+	"assets": {
+		"directory": "./assets",
+		"binding": "ASSETS",
+		"run_worker_first": ["/api/*"],
+	},
+	"vars": {
+		"VERA_REVEAL_MODE": "static",
+		"VERA_REVEAL_GITHUB_REPO": "YuriPlanet/vera20k",
+		"VERA_REVEAL_GITHUB_REF": "0a58ab3d3907c54f2011d078e5fe174b94465bfa",
+	},
+	"observability": {
+		"enabled": true,
+	},
+}

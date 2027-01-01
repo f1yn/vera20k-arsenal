@@ -1,0 +1,221 @@
+/* Colocated vBEM 4-Part Block: CutPlanePanel (single/multi-subsystem cut-plane workbench) */
+
+.reveal-cutplane {
+	/* 1. Variance Properties */
+	--cp-gap: 10px;
+	--cp-part-bg: var(--color-bg-control);
+	--cp-part-border: var(--color-line);
+	--cp-part-accent: var(--color-teal);
+	--cp-kpi-val-fg: var(--color-strong);
+	--cp-mcell-bg: transparent;
+	--cp-mcell-fg: var(--color-dim);
+	--cp-leak-bg: var(--color-bg-control);
+	--cp-leak-border: var(--color-line);
+	--cp-leak-fg: var(--color-text);
+	--set-pill-height: 20px;
+	--set-pill-pad-x: 6px;
+	--set-pill-font-size: 10px;
+
+	/* 2. Static Properties */
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+
+	/* 3. Property Set */
+	gap: var(--cp-gap);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&__section {
+		display: flex;
+		flex-direction: column;
+		padding-bottom: 8px;
+		gap: 6px;
+		border-bottom: 1px solid var(--cp-part-border);
+	}
+
+	&__title {
+		font-size: 9.5px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		color: var(--color-title);
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	&__note {
+		font-size: 11px;
+		line-height: 1.45;
+		color: var(--color-dim);
+	}
+
+	&__subtitle {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		word-break: break-word;
+		color: var(--color-dim);
+	}
+
+	&__kv {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 2px 0;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		font-variant-numeric: tabular-nums;
+		color: var(--color-text);
+		border-bottom: 1px solid var(--color-line-subtle);
+	}
+
+	&__key {
+		flex: none;
+		font-size: 10px;
+		color: var(--color-muted);
+	}
+
+	&__partition {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 7px 8px;
+		border-radius: var(--radius-xs);
+		background-color: var(--cp-part-bg);
+		border: 1px solid var(--cp-part-border);
+		border-left: 3px solid var(--cp-part-accent);
+
+		&--p2 {
+			--cp-part-accent: var(--color-violet);
+		}
+		&--p3 {
+			--cp-part-accent: var(--color-amber);
+		}
+		&--p4 {
+			--cp-part-accent: var(--color-cyan);
+		}
+	}
+
+	&__kpis {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 5px;
+	}
+
+	&__kpi {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		padding: 5px 7px;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		background-color: var(--cp-part-bg);
+		border: 1px solid var(--cp-part-border);
+
+		&--teal {
+			--cp-kpi-val-fg: var(--color-teal);
+		}
+		&--amber {
+			--cp-kpi-val-fg: var(--color-amber);
+		}
+		&--red {
+			--cp-kpi-val-fg: var(--color-red);
+		}
+	}
+
+	&__kpi-val {
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--cp-kpi-val-fg);
+	}
+
+	&__kpi-label {
+		font-size: 9px;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	&__matrix {
+		width: 100%;
+		border-collapse: collapse;
+		font-family: var(--font-mono);
+		font-size: 9.5px;
+		font-variant-numeric: tabular-nums;
+		background-color: var(--cp-part-bg);
+		border: 1px solid var(--cp-part-border);
+	}
+
+	&__cell {
+		padding: 4px 5px;
+		text-align: center;
+		white-space: nowrap;
+		background-color: var(--cp-mcell-bg);
+		color: var(--cp-mcell-fg);
+		border: 1px solid var(--color-line-subtle);
+
+		&--head {
+			--cp-mcell-fg: var(--color-title);
+			--cp-mcell-bg: var(--color-bg-panel-elevated);
+		}
+		&--hot {
+			--cp-mcell-fg: var(--color-amber);
+			--cp-mcell-bg: var(--color-amber-soft);
+		}
+		&--viol {
+			--cp-mcell-fg: var(--color-red);
+			--cp-mcell-bg: var(--color-red-soft);
+		}
+		&--active {
+			--cp-mcell-fg: var(--color-cyan);
+			--cp-mcell-bg: var(--color-cyan-soft);
+		}
+	}
+
+	&__leak {
+		display: flex;
+		align-items: flex-start;
+		gap: 6px;
+		padding: 5px 7px;
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+		font-family: var(--font-mono);
+		font-size: 10px;
+		background-color: var(--cp-leak-bg);
+		border: 1px solid var(--cp-leak-border);
+		color: var(--cp-leak-fg);
+
+		&:hover {
+			--cp-leak-border: var(--color-line-strong);
+		}
+		&--pruned {
+			--cp-leak-bg: var(--color-violet-soft);
+			--cp-leak-border: var(--color-violet);
+			--cp-leak-fg: var(--color-dim);
+		}
+	}
+
+	&__leak-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-width: 0;
+		gap: 2px;
+	}
+
+	&__leak-name {
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--color-strong);
+	}
+}

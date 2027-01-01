@@ -55,3 +55,22 @@ No `pack.toml` rollup mod is currently shipped in this repository; the tool is r
 # Or dry-run validation only:
 ./Mods/tools/compose_rollup <path-to-pack-folder> --dry-run
 ```
+
+## `vera-reveal`
+
+Interactive, graph-first **Software Topography & HLD Architecture Workbench** for [YuriPlanet/vera20k](https://github.com/YuriPlanet/vera20k) (`vinext`, Web Worker CSR graph engine, **WebGL2**, off-thread **ELK.js**, and colocated **vBEM SCSS**).
+
+- **Live deployment:** [vera-reveal.flyn.workers.dev](https://vera-reveal.flyn.workers.dev) (static Cloudflare Workers Free build; commit-pinned GitHub raw source windows)
+- **Views & layouts:** C1–C4 **HLD Subgraph** (defaults to C1) with pluggable ELK layouts (`Layered`, `Stress`, `Radial`, `Force`, `Compact`), virtual grouping (`Hierarchy`, deterministic Louvain `Clusters`, `Cut-Plane` swimlanes, `Seam Roles`), density/routing controls (`Ortho` / `Poly`), and **WebGL2 Macro Topography**
+- **Analysis & sharing:** `⌘K` BM25 + structural salience search, **Import PR BR** mixed-resolution blast-radius slicer (Markdown, compact crate/subsystem fallback, JSON, plain `.rs` paths), **Cut-Plane** & **Why-Path** workbenches, **zero-dep Rust syntax highlighting**, SHA-free semantic deep-link URLs, and **unlimited-default** Harness Atlas Packet exports (opt-in `4K–60K` budget slider)
+- **Polish:** official VERA20K `Noto Sans` font (SIL OFL 1.1), Dark & Light blueprint themes, and full `EN / 中文` localization
+
+### Quick Start
+
+```sh
+npm --prefix tools/vera-reveal install
+make -C tools/vera-reveal export-local
+npm --prefix tools/vera-reveal run dev
+```
+
+See [vera-reveal/README.md](vera-reveal/README.md) for LAN testing, `Makefile` verification gates (`make -C tools/vera-reveal check-all`), Cloudflare deployment, and documentation links.

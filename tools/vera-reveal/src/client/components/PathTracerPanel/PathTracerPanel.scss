@@ -1,0 +1,129 @@
+/* Colocated vBEM 4-Part Block: PathTracerPanel (Why-Path A ⇝ B tracer) */
+
+.reveal-pathtrace {
+	/* 1. Variance Properties */
+	--pt-gap: 8px;
+	--pt-note-fg: var(--color-dim);
+	--pt-card-bg: var(--color-bg-control);
+	--pt-card-border: var(--color-line);
+	--pt-row-fg: var(--color-text);
+	--set-pill-height: 20px;
+	--set-pill-pad-x: 6px;
+	--set-pill-font-size: 10px;
+
+	/* 2. Static Properties */
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+
+	/* 3. Property Set */
+	gap: var(--pt-gap);
+	color: var(--pt-row-fg);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px;
+	}
+
+	&__field {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		gap: 4px;
+	}
+
+	&__label {
+		font-size: 9.5px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--pt-note-fg);
+	}
+
+	&__select {
+		min-width: 0;
+		padding: 3px 4px;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 10px;
+		background-color: var(--pt-card-bg);
+		border: 1px solid var(--pt-card-border);
+		color: var(--pt-row-fg);
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	&__note {
+		font-size: 11px;
+		line-height: 1.45;
+		color: var(--pt-note-fg);
+
+		&--error {
+			--pt-note-fg: var(--color-red);
+		}
+	}
+
+	&__card {
+		display: flex;
+		flex-direction: column;
+		padding: 6px 8px;
+		gap: 5px;
+		border-radius: var(--radius-xs);
+		background-color: var(--pt-card-bg);
+		border: 1px solid var(--pt-card-border);
+
+		&:hover {
+			--pt-card-border: var(--color-line-strong);
+		}
+	}
+
+	&__card-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	&__meta {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		font-variant-numeric: tabular-nums;
+		color: var(--pt-note-fg);
+	}
+
+	&__hop {
+		display: flex;
+		flex-direction: column;
+		padding-top: 4px;
+		gap: 3px;
+		border-top: 1px solid var(--color-line-subtle);
+	}
+
+	&__hop-head {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		word-break: break-word;
+		color: var(--pt-row-fg);
+	}
+
+	&__symbols {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	&__sig {
+		font-family: var(--font-mono);
+		font-size: 9.5px;
+		line-height: 1.35;
+		word-break: break-word;
+		color: var(--pt-row-fg);
+	}
+}

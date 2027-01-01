@@ -1,0 +1,142 @@
+/* Colocated vBEM 4-Part Block: PacketExportModal (delegates --set-pill-* to footer actions) */
+
+.reveal-modal {
+	/* 1. Variance Properties */
+	--modal-backdrop: var(--color-bg-backdrop);
+	--modal-bg: var(--color-bg-panel);
+	--modal-border: var(--color-line-strong);
+	--modal-head-bg: var(--color-bg-panel-elevated);
+	--modal-code-bg: var(--color-bg-code);
+	--modal-fg: var(--color-text);
+	--modal-muted-fg: var(--color-dim);
+	--modal-meter-track: var(--color-line-subtle);
+	--modal-meter-fill: var(--color-teal);
+	--modal-meter-scale: 0;
+	--set-pill-height: 24px;
+	--set-pill-pad-x: 10px;
+	--set-pill-font-size: 11px;
+
+	/* 2. Static Properties */
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-modal);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+
+	/* 3. Property Set */
+	background-color: var(--modal-backdrop);
+	color: var(--modal-fg);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&__dialog {
+		display: flex;
+		flex-direction: column;
+		width: min(880px, 94vw);
+		max-height: 86vh;
+		border-radius: var(--radius-sm);
+		overflow: hidden;
+		background-color: var(--modal-bg);
+		border: 1px solid var(--modal-border);
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 14px;
+		background-color: var(--modal-head-bg);
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	&__title {
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-title);
+	}
+
+	&__scope {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		color: var(--modal-muted-fg);
+	}
+
+	&__controls {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 10px 14px;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	&__slider {
+		flex: 1 1 180px;
+		accent-color: var(--color-cyan);
+	}
+
+	&__meter {
+		width: 110px;
+		height: 5px;
+		border-radius: 2px;
+		overflow: hidden;
+		flex: none;
+		background-color: var(--modal-meter-track);
+
+		&--warn {
+			--modal-meter-fill: var(--color-amber);
+		}
+	}
+
+	&__meter-fill {
+		display: block;
+		width: 100%;
+		height: 100%;
+		transform-origin: left center;
+		background-color: var(--modal-meter-fill);
+		transform: scaleX(var(--modal-meter-scale));
+	}
+
+	&__meta {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		font-variant-numeric: tabular-nums;
+		color: var(--modal-muted-fg);
+		white-space: nowrap;
+	}
+
+	&__preview {
+		flex: 1;
+		min-height: 220px;
+		overflow: auto;
+		margin: 0;
+		padding: 12px 14px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		line-height: 1.5;
+		white-space: pre-wrap;
+		word-break: break-word;
+		background-color: var(--modal-code-bg);
+		color: var(--modal-fg);
+	}
+
+	&__foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 10px 14px;
+		border-top: 1px solid var(--color-line);
+		background-color: var(--modal-head-bg);
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+}

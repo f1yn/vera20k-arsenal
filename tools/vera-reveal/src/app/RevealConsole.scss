@@ -1,0 +1,30 @@
+/* Colocated vBEM 4-Part Block: RevealConsole shell layout */
+
+.reveal-shell {
+	/* 1. Variance Properties */
+	--shell-bg: var(--color-bg-ground);
+	--shell-rail-col: var(--rail-width);
+	--shell-drawer-col: var(--drawer-width);
+
+	/* 2. Static Properties */
+	display: grid;
+	grid-template-rows: var(--topbar-height) minmax(0, 1fr);
+	grid-template-columns: var(--shell-rail-col) minmax(0, 1fr) var(--shell-drawer-col);
+	grid-template-areas:
+		"topbar topbar topbar"
+		"rail stage drawer";
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+
+	/* 3. Property Set */
+	background-color: var(--shell-bg);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&--rail-collapsed {
+		--shell-rail-col: 0px;
+	}
+	&--drawer-collapsed {
+		--shell-drawer-col: 0px;
+	}
+}

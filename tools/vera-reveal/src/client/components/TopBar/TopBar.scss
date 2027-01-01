@@ -1,0 +1,65 @@
+/* Colocated vBEM 4-Part Block: TopBar (delegates --set-pill-* to compact icon toggles) */
+
+.reveal-topbar {
+	/* 1. Variance Properties */
+	--topbar-bg: var(--color-bg-panel);
+	--topbar-border: var(--color-line);
+	--topbar-gap: var(--space-2);
+	--topbar-brand-fg: var(--color-strong);
+	--topbar-divider-bg: var(--color-line);
+
+	/* 2. Static Properties */
+	grid-area: topbar;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: var(--topbar-height);
+	padding: 0 var(--space-3);
+	position: relative;
+	z-index: var(--z-topbar);
+
+	/* 3. Property Set */
+	gap: var(--topbar-gap);
+	background-color: var(--topbar-bg);
+	border-bottom: 1px solid var(--topbar-border);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&__brand {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex: none;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--topbar-brand-fg);
+	}
+
+	&__group {
+		--set-pill-height: 24px;
+		--set-pill-pad-x: 8px;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+
+		&--search {
+			flex-grow: 1;
+		}
+	}
+
+	&__icon-btn {
+		--set-pill-height: 22px;
+		--set-pill-pad-x: 6px;
+		--set-pill-font-size: 11px;
+	}
+
+	&__divider {
+		width: 1px;
+		height: 20px;
+		flex: none;
+		background-color: var(--topbar-divider-bg);
+	}
+}

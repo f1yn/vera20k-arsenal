@@ -1,0 +1,49 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "react", "import", "unicorn"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn"
+	},
+	"env": {
+		"browser": true,
+		"es2024": true,
+		"node": true
+	},
+	"ignorePatterns": [
+		"node_modules/**",
+		"dist/**",
+		"assets/**",
+		".wrangler/**",
+		".cache/**",
+		"indexer/**",
+		"package-lock.json"
+	],
+	"rules": {
+		"no-unused-vars": "error",
+		"typescript/no-explicit-any": "error",
+		"typescript/no-non-null-assertion": "error",
+		"react/react-in-jsx-scope": "off",
+		"eqeqeq": "error",
+		"no-console": "error"
+	},
+	"overrides": [
+		{
+			"files": ["src/app/page.tsx"],
+			"rules": {
+				"react/set-state-in-effect": "off"
+			}
+		},
+		{
+			"files": ["src/app/api/**/*.ts", "src/server/**/*.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": ["node:*"]
+					}
+				]
+			}
+		}
+	]
+}

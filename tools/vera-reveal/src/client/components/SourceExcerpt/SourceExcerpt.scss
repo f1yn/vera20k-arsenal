@@ -1,0 +1,140 @@
+/* Colocated vBEM 4-Part Block: SourceExcerpt (delegates compact --pill-* to header actions) */
+
+.reveal-source {
+	/* 1. Variance Properties */
+	--src-bg: var(--color-bg-code);
+	--src-border: var(--color-line);
+	--src-head-bg: var(--color-bg-panel-elevated);
+	--src-path-fg: var(--color-dim);
+	--src-line-bg: transparent;
+	--src-line-fg: var(--color-text);
+	--src-num-fg: var(--color-muted);
+	--src-max-h: 220px;
+	--set-pill-height: 20px;
+	--set-pill-pad-x: 6px;
+	--set-pill-font-size: 10px;
+
+	/* 2. Static Properties */
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--radius-xs);
+	overflow: hidden;
+	font-family: var(--font-mono);
+	font-size: 10px;
+
+	/* 3. Property Set */
+	background-color: var(--src-bg);
+	border: 1px solid var(--src-border);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&__triggers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px;
+		padding: 4px 8px;
+		min-width: 0;
+		background-color: var(--src-head-bg);
+		border-bottom: 1px solid var(--src-border);
+	}
+
+	&__path {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 9.5px;
+		color: var(--src-path-fg);
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		flex: none;
+		gap: 4px;
+	}
+
+	&__body {
+		overflow: auto;
+		padding: 4px 0;
+		margin: 0;
+		max-height: var(--src-max-h);
+	}
+
+	&__line {
+		display: flex;
+		gap: 8px;
+		padding: 0 8px;
+		line-height: 1.45;
+		white-space: pre;
+		background-color: var(--src-line-bg);
+		color: var(--src-line-fg);
+
+		&--target {
+			--src-line-bg: var(--color-amber-soft);
+			--src-line-fg: var(--color-strong);
+		}
+	}
+
+	&__num {
+		width: 34px;
+		flex: none;
+		text-align: right;
+		user-select: none;
+		font-variant-numeric: tabular-nums;
+		color: var(--src-num-fg);
+	}
+
+	&__tok {
+		color: inherit;
+
+		&--comment {
+			color: var(--color-syn-comment);
+		}
+
+		&--attr {
+			color: var(--color-syn-attr);
+		}
+
+		&--string {
+			color: var(--color-syn-str);
+		}
+
+		&--lifetime {
+			color: var(--color-syn-lifetime);
+		}
+
+		&--keyword {
+			color: var(--color-syn-kw);
+		}
+
+		&--macro {
+			color: var(--color-syn-macro);
+		}
+
+		&--type {
+			color: var(--color-syn-type);
+		}
+
+		&--va {
+			color: var(--color-syn-va);
+		}
+
+		&--number {
+			color: var(--color-syn-num);
+		}
+	}
+
+	&__note {
+		padding: 6px 8px;
+		font-size: 10.5px;
+		color: var(--src-path-fg);
+	}
+}

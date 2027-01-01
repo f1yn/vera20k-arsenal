@@ -1,0 +1,153 @@
+/**
+ * Global design tokens for VERA Reveal flat CAD console (dark & light themes).
+ *
+ * Strictly palette, typography, spacing, and z-index primitives plus base reset.
+ * Component variance contracts live exclusively in colocated Component.scss files.
+ */
+
+@font-face {
+	font-family: "VERA Noto Sans";
+	src: url("/fonts/NotoSans-VF.ttf") format("truetype");
+	font-weight: 100 900;
+	font-stretch: 62.5% 100%;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	color-scheme: dark;
+
+	/* Ground & Surfaces (Flat CAD — zero blur / glassmorphism) */
+	--color-bg-ground: #070b18;
+	--color-bg-panel: #0d1426;
+	--color-bg-panel-elevated: #111b33;
+	--color-bg-control: #0a1020;
+	--color-bg-control-hover: #14203b;
+	--color-bg-code: #060a14;
+	--color-bg-hud: rgba(13, 20, 38, 0.92);
+	--color-bg-backdrop: rgba(4, 7, 15, 0.78);
+	--color-line: rgba(160, 196, 255, 0.14);
+	--color-line-subtle: rgba(160, 196, 255, 0.08);
+	--color-line-strong: rgba(186, 214, 255, 0.34);
+
+	/* Typography Ink */
+	--color-strong: #f0f6ff;
+	--color-title: #9fd8ff;
+	--color-text: #dce7f8;
+	--color-dim: #8ea6c6;
+	--color-muted: #5d7496;
+
+	/* Data-Only Semantic Accents */
+	--color-cyan: #6fb7ff;
+	--color-cyan-soft: rgba(111, 183, 255, 0.14);
+	--color-teal: #54e8b0;
+	--color-teal-soft: rgba(84, 232, 176, 0.14);
+	--color-violet: #a884ff;
+	--color-violet-soft: rgba(168, 132, 255, 0.14);
+	--color-amber: #ffca74;
+	--color-amber-soft: rgba(255, 202, 116, 0.14);
+	--color-red: #ff7a8a;
+	--color-red-soft: rgba(255, 122, 138, 0.16);
+
+	/* Rust Syntax Tokens (dark slate, tuned against #060a14 code ground) */
+	--color-syn-kw: #ff7ea8;
+	--color-syn-type: #74c7ff;
+	--color-syn-str: #7fe3a1;
+	--color-syn-comment: #7f93b3;
+	--color-syn-macro: #d4a8ff;
+	--color-syn-lifetime: #f2b880;
+	--color-syn-num: #ffd27a;
+	--color-syn-attr: #b9c8e8;
+	--color-syn-va: #ff9f6e;
+
+	/* Font Stacks — Official VERA20K Noto Sans (SIL OFL 1.1) + CJK & tabular mono */
+	--font-sans:
+		"VERA Noto Sans", "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+		system-ui, -apple-system, sans-serif;
+	--font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+	/* Spacing & Geometry */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--radius-xs: 3px;
+	--radius-sm: 4px;
+	--topbar-height: 46px;
+	--rail-width: 268px;
+	--drawer-width: 312px;
+
+	/* Layering */
+	--z-canvas: 1;
+	--z-overlay: 2;
+	--z-hud: 10;
+	--z-topbar: 20;
+	--z-modal: 40;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+
+	/* Ground & Surfaces (Crisp Technical Blueprint Paper) */
+	--color-bg-ground: #f3f6fb;
+	--color-bg-panel: #ffffff;
+	--color-bg-panel-elevated: #f8fafd;
+	--color-bg-control: #eef2f8;
+	--color-bg-control-hover: #e2e8f2;
+	--color-bg-code: #f5f7fb;
+	--color-bg-hud: rgba(255, 255, 255, 0.94);
+	--color-bg-backdrop: rgba(15, 23, 42, 0.42);
+	--color-line: rgba(15, 23, 42, 0.12);
+	--color-line-subtle: rgba(15, 23, 42, 0.06);
+	--color-line-strong: rgba(15, 23, 42, 0.28);
+
+	/* Typography Ink */
+	--color-strong: #0f172a;
+	--color-title: #1e40af;
+	--color-text: #1e293b;
+	--color-dim: #475569;
+	--color-muted: #64748b;
+
+	/* Data-Only Semantic Accents (WCAG AA tuned for light surfaces) */
+	--color-cyan: #1d4ed8;
+	--color-cyan-soft: rgba(29, 78, 216, 0.1);
+	--color-teal: #047857;
+	--color-teal-soft: rgba(4, 120, 87, 0.11);
+	--color-violet: #6d28d9;
+	--color-violet-soft: rgba(109, 40, 217, 0.1);
+	--color-amber: #b45309;
+	--color-amber-soft: rgba(180, 83, 9, 0.11);
+	--color-red: #be123c;
+	--color-red-soft: rgba(190, 18, 60, 0.1);
+
+	/* Rust Syntax Tokens (light blueprint paper, tuned against #f5f7fb code ground) */
+	--color-syn-kw: #b4235a;
+	--color-syn-type: #0b5cad;
+	--color-syn-str: #047857;
+	--color-syn-comment: #64748b;
+	--color-syn-macro: #6d28d9;
+	--color-syn-lifetime: #9a3412;
+	--color-syn-num: #b45309;
+	--color-syn-attr: #475569;
+	--color-syn-va: #c2410c;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	background-color: var(--color-bg-ground);
+	color: var(--color-text);
+	font-family: var(--font-sans);
+	font-size: 12.5px;
+	line-height: 1.4;
+	-webkit-font-smoothing: antialiased;
+}

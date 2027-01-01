@@ -1,0 +1,206 @@
+/* Colocated vBEM 4-Part Block: TopographyRail (delegates compact --pill-* to filter strip) */
+
+.reveal-rail {
+	/* 1. Variance Properties */
+	--rail-bg: var(--color-bg-panel);
+	--rail-border: var(--color-line);
+	--rail-head-fg: var(--color-title);
+	--rail-head-accent: var(--color-cyan);
+	--rail-stats-bg: var(--color-bg-control);
+	--rail-key-fg: var(--color-muted);
+	--rail-val-fg: var(--color-text);
+	--set-pill-height: 20px;
+	--set-pill-pad-x: 6px;
+	--set-pill-font-size: 10px;
+
+	/* 2. Static Properties */
+	grid-area: rail;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+
+	/* 3. Property Set */
+	background-color: var(--rail-bg);
+	border-right: 1px solid var(--rail-border);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex: none;
+		height: 30px;
+		padding: 0 var(--space-3);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--rail-head-fg);
+		border-bottom: 1px solid var(--rail-border);
+		border-left: 2px solid var(--rail-head-accent);
+	}
+
+	&__controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		padding: var(--space-2) var(--space-3);
+		flex: none;
+		border-bottom: 1px solid var(--rail-border);
+	}
+
+	&__tree {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 4px;
+	}
+
+	&__stats {
+		flex: none;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 8px var(--space-3);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		background-color: var(--rail-stats-bg);
+		border-top: 1px solid var(--rail-border);
+	}
+
+	&__stats-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-bottom: 4px;
+		border-bottom: 1px solid var(--rail-border);
+	}
+
+	&__stats-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px;
+	}
+
+	&__stats-cell {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 4px;
+	}
+
+	&__stats-key {
+		font-size: 9.5px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--rail-key-fg);
+	}
+
+	&__stats-val {
+		font-size: 11px;
+		font-weight: 600;
+		white-space: nowrap;
+		color: var(--rail-val-fg);
+
+		&--strong {
+			--rail-val-fg: var(--color-title);
+		}
+		&--fps {
+			--rail-val-fg: var(--color-teal);
+		}
+		&--warn {
+			--rail-val-fg: var(--color-amber);
+		}
+	}
+}
+
+.reveal-tree-row {
+	/* 1. Variance Properties */
+	--row-bg: transparent;
+	--row-fg: var(--color-text);
+	--row-indent: 6px;
+	--row-count-fg: var(--color-muted);
+	--row-meter-track: var(--color-line-subtle);
+	--row-meter-fill: var(--color-cyan);
+	--row-meter-scale: 0;
+
+	/* 2. Static Properties */
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 24px;
+	padding: 2px 6px;
+	border: none;
+	border-radius: var(--radius-xs);
+	cursor: pointer;
+	text-align: left;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	overflow: hidden;
+
+	/* 3. Property Set */
+	padding-left: var(--row-indent);
+	background-color: var(--row-bg);
+	color: var(--row-fg);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&:hover {
+		--row-bg: var(--color-bg-control-hover);
+	}
+	&--c1 {
+		--row-indent: 6px;
+		--row-fg: var(--color-strong);
+	}
+	&--c2 {
+		--row-indent: 18px;
+		--row-fg: var(--color-text);
+	}
+	&--c3 {
+		--row-indent: 30px;
+		--row-fg: var(--color-dim);
+	}
+	&--selected {
+		--row-bg: var(--color-cyan-soft);
+		--row-fg: var(--color-strong);
+	}
+
+	&__label {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__count {
+		flex: none;
+		font-size: 10px;
+		font-variant-numeric: tabular-nums;
+		color: var(--row-count-fg);
+
+		&--hit {
+			--row-count-fg: var(--color-teal);
+		}
+	}
+
+	&__meter {
+		width: 30px;
+		height: 4px;
+		border-radius: 2px;
+		flex: none;
+		overflow: hidden;
+		background-color: var(--row-meter-track);
+	}
+
+	&__meter-fill {
+		display: block;
+		height: 100%;
+		width: 100%;
+		transform-origin: left center;
+		background-color: var(--row-meter-fill);
+		transform: scaleX(var(--row-meter-scale));
+	}
+}

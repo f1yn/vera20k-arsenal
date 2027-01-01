@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.cache/
+dist/
+assets/reveal/
+.dev.vars
+.next/
+.vinext/
+next-env.d.ts
+.pi/
+__pycache__/
+*.pyc

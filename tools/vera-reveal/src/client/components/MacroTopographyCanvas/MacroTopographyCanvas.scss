@@ -1,0 +1,132 @@
+/* Colocated vBEM 4-Part Block: MacroTopographyCanvas (View A stage & HUD) */
+
+.reveal-stage {
+	/* 1. Variance Properties */
+	--stage-bg: var(--color-bg-ground);
+	--stage-cursor: grab;
+	--stage-hud-bg: var(--color-bg-hud);
+	--stage-legend-bg: var(--color-bg-hud);
+	--stage-border: var(--color-line);
+	--stage-banner-bg: var(--color-bg-panel);
+	--stage-banner-border: var(--color-line-strong);
+	--stage-banner-fg: var(--color-text);
+	--stage-dot-bg: var(--color-cyan);
+	--set-pill-height: 20px;
+	--set-pill-pad-x: 6px;
+	--set-pill-font-size: 10px;
+
+	/* 2. Static Properties */
+	grid-area: stage;
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	touch-action: none;
+
+	/* 3. Property Set */
+	background-color: var(--stage-bg);
+	cursor: var(--stage-cursor);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&:active {
+		--stage-cursor: grabbing;
+	}
+
+	&__gl {
+		position: absolute;
+		inset: 0;
+		display: block;
+		z-index: var(--z-canvas);
+	}
+
+	&__overlay {
+		position: absolute;
+		inset: 0;
+		display: block;
+		pointer-events: none;
+		z-index: var(--z-overlay);
+	}
+
+	&__controls {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		z-index: var(--z-hud);
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px;
+		border-radius: var(--radius-xs);
+		background-color: var(--stage-hud-bg);
+		border: 1px solid var(--stage-border);
+	}
+
+	&__legend {
+		position: absolute;
+		left: 12px;
+		right: 118px;
+		bottom: 12px;
+		z-index: var(--z-hud);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 10px;
+		padding: 4px 10px;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 10px;
+		pointer-events: none;
+		background-color: var(--stage-legend-bg);
+		border: 1px solid var(--stage-border);
+		color: var(--color-dim);
+	}
+
+	&__legend-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		white-space: nowrap;
+	}
+
+	&__dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		display: inline-block;
+		background-color: var(--stage-dot-bg);
+
+		&--teal {
+			--stage-dot-bg: var(--color-teal);
+		}
+		&--violet {
+			--stage-dot-bg: var(--color-violet);
+		}
+		&--amber {
+			--stage-dot-bg: var(--color-amber);
+		}
+		&--red {
+			--stage-dot-bg: var(--color-red);
+		}
+	}
+
+	&__banner {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		z-index: var(--z-hud);
+		padding: 12px 18px;
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		text-align: center;
+		background-color: var(--stage-banner-bg);
+		border: 1px solid var(--stage-banner-border);
+		color: var(--stage-banner-fg);
+
+		&--error {
+			--stage-banner-border: var(--color-red);
+			--stage-banner-fg: var(--color-red);
+		}
+	}
+}

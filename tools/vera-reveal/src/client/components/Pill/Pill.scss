@@ -1,0 +1,74 @@
+/* Colocated vBEM 4-Part Block: Pill primitive (delegated via --set-pill-*) */
+
+.reveal-pill {
+	/* 1. Variance Properties */
+	--pill-bg: var(--color-bg-control);
+	--pill-border: var(--color-line);
+	--pill-fg: var(--color-dim);
+	--pill-pad-x: var(--set-pill-pad-x, 8px);
+	--pill-height: var(--set-pill-height, 24px);
+	--pill-font-size: var(--set-pill-font-size, 11px);
+
+	/* 2. Static Properties */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	border-radius: var(--radius-xs);
+	cursor: pointer;
+	font-family: var(--font-sans);
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	flex: none;
+	user-select: none;
+
+	/* 3. Property Set */
+	height: var(--pill-height);
+	padding: 0 var(--pill-pad-x);
+	font-size: var(--pill-font-size);
+	background-color: var(--pill-bg);
+	border: 1px solid var(--pill-border);
+	color: var(--pill-fg);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&:hover {
+		--pill-bg: var(--color-bg-control-hover);
+		--pill-border: var(--color-line-strong);
+		--pill-fg: var(--color-text);
+	}
+	&:focus-visible {
+		--pill-border: var(--color-cyan);
+		--pill-fg: var(--color-strong);
+	}
+	&:disabled {
+		--pill-fg: var(--color-muted);
+		--pill-border: var(--color-line);
+		--pill-bg: var(--color-bg-control);
+	}
+	&--active {
+		--pill-bg: var(--color-cyan-soft);
+		--pill-border: var(--color-cyan);
+		--pill-fg: var(--color-strong);
+	}
+	&--teal {
+		--pill-border: var(--color-teal);
+		--pill-fg: var(--color-teal);
+		--pill-bg: var(--color-teal-soft);
+	}
+	&--amber {
+		--pill-border: var(--color-amber);
+		--pill-fg: var(--color-amber);
+		--pill-bg: var(--color-amber-soft);
+	}
+	&--violet {
+		--pill-border: var(--color-violet);
+		--pill-fg: var(--color-violet);
+		--pill-bg: var(--color-violet-soft);
+	}
+	&--red {
+		--pill-border: var(--color-red);
+		--pill-fg: var(--color-red);
+		--pill-bg: var(--color-red-soft);
+	}
+}

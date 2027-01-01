@@ -1,0 +1,158 @@
+name: Deploy VERA Reveal
+
+# Rebuilds and deploys VERA Reveal to Cloudflare Workers on:
+# - pushes to `main` touching `tools/vera-reveal/**`
+# - manual `workflow_dispatch` (optional upstream ref + force flag)
+# - a 2-hour cron that short-circuits in ~3s when upstream `main` has not moved
+#
+# Required repository secrets:
+#   CLOUDFLARE_API_TOKEN   - Workers write token
+#   CLOUDFLARE_ACCOUNT_ID  - Cloudflare account ID
+#   VERA_REVEAL_DEPLOY_URL - Deployed base URL (kept secret; masked in all logs)
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/vera-reveal/**"
+      - ".github/workflows/deploy-vera-reveal.yml"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Optional YuriPlanet/vera20k branch, tag, or SHA (default: main)"
+        required: false
+        default: "main"
+        type: string
+      force:
+        description: "Deploy even if the live index already matches the upstream SHA"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vera-reveal
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check upstream SHA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      should_deploy: ${{ steps.compare.outputs.should_deploy }}
+      upstream_ref: ${{ steps.compare.outputs.upstream_ref }}
+    steps:
+      - name: Compare upstream SHA against live manifest
+        id: compare
+        env:
+          DEPLOY_URL: ${{ secrets.VERA_REVEAL_DEPLOY_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DEPLOY_URL:-}" ]; then
+            echo "::add-mask::${DEPLOY_URL}"
+            DEPLOY_HOST="$(python3 -c 'import os, urllib.parse; print(urllib.parse.urlparse(os.environ["DEPLOY_URL"]).netloc)' 2>/dev/null || true)"
+            if [ -n "${DEPLOY_HOST}" ]; then
+              echo "::add-mask::${DEPLOY_HOST}"
+            fi
+          fi
+
+          TARGET_REF="${INPUT_REF:-main}"
+          echo "upstream_ref=${TARGET_REF}" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT_NAME" = "push" ] || [ "$INPUT_FORCE" = "true" ]; then
+            echo "Force/push event detected; proceeding to deploy."
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "${DEPLOY_URL:-}" ]; then
+            echo "VERA_REVEAL_DEPLOY_URL secret not set; proceeding without short-circuit."
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$TARGET_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            UPSTREAM_SHA="$TARGET_REF"
+          else
+            UPSTREAM_SHA="$(git ls-remote https://github.com/YuriPlanet/vera20k.git "refs/heads/${TARGET_REF}" "refs/tags/${TARGET_REF}" | awk 'NR==1{print $1}')"
+          fi
+
+          BASE="${DEPLOY_URL%/}"
+          DEPLOYED_SHA="$(curl -sf --max-time 15 "${BASE}/api/graph/manifest" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit_sha",""))' 2>/dev/null || true)"
+
+          if [ -n "$UPSTREAM_SHA" ] && [ "$UPSTREAM_SHA" = "$DEPLOYED_SHA" ]; then
+            echo "Live index already matches upstream ${UPSTREAM_SHA:0:8}; skipping deploy."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Upstream changed (${DEPLOYED_SHA:0:8} -> ${UPSTREAM_SHA:0:8}); deploying."
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Build & Deploy
+    needs: check
+    if: needs.check.outputs.should_deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout vera20k-arsenal
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout YuriPlanet/vera20k (read-only)
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: YuriPlanet/vera20k
+          ref: ${{ needs.check.outputs.upstream_ref }}
+          path: upstream
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/vera-reveal/package-lock.json
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm --prefix tools/vera-reveal ci
+
+      - name: Export VERATOP1 / VERABM25 / reveal-meta.json
+        env:
+          VERA20K_ROOT: ${{ github.workspace }}/upstream
+        run: make -C tools/vera-reveal export-local UPSTREAM=../../upstream
+
+      - name: Build production bundle
+        run: make -C tools/vera-reveal build
+
+      - name: Deploy to Cloudflare Workers (URL redacted)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_URL: ${{ secrets.VERA_REVEAL_DEPLOY_URL }}
+          WRANGLER_HIDE_BANNER: "true"
+        run: |
+          set -euo pipefail
+          if [ -n "${DEPLOY_URL:-}" ]; then
+            echo "::add-mask::${DEPLOY_URL}"
+            DEPLOY_HOST="$(python3 -c 'import os, urllib.parse; print(urllib.parse.urlparse(os.environ["DEPLOY_URL"]).netloc)' 2>/dev/null || true)"
+            if [ -n "${DEPLOY_HOST}" ]; then
+              echo "::add-mask::${DEPLOY_HOST}"
+            fi
+          fi
+          npx --prefix tools/vera-reveal wrangler deploy --cwd tools/vera-reveal 2>&1 \
+            | sed -E 's#https?://[A-Za-z0-9._-]+\.workers\.dev[^[:space:]]*#[REDACTED_URL]#g; s#https?://[A-Za-z0-9._-]+\.pages\.dev[^[:space:]]*#[REDACTED_URL]#g'

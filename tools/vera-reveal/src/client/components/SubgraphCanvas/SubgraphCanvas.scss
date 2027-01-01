@@ -1,0 +1,162 @@
+/* Colocated vBEM 4-Part Block: SubgraphCanvas (View B stage & toolbar) */
+
+.reveal-subgraph {
+	/* 1. Variance Properties */
+	--sg-bg: var(--color-bg-ground);
+	--sg-cursor: grab;
+	--sg-bar-bg: var(--color-bg-hud);
+	--sg-border: var(--color-line);
+	--sg-crumb-fg: var(--color-dim);
+	--sg-drift-bg: var(--color-amber-soft);
+	--sg-drift-border: var(--color-amber);
+	--sg-drift-fg: var(--color-amber);
+	--sg-select-bg: var(--color-bg-control);
+	--sg-select-fg: var(--color-text);
+	--sg-select-border: var(--color-line-strong);
+	--sg-banner-bg: var(--color-bg-panel);
+	--sg-banner-border: var(--color-line-strong);
+	--sg-banner-fg: var(--color-text);
+	--set-pill-height: 20px;
+	--set-pill-pad-x: 6px;
+	--set-pill-font-size: 10px;
+
+	/* 2. Static Properties */
+	grid-area: stage;
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	touch-action: none;
+
+	/* 3. Property Set */
+	background-color: var(--sg-bg);
+	cursor: var(--sg-cursor);
+
+	/* 4. Elements, Delegation & Modifiers */
+	&:active {
+		--sg-cursor: grabbing;
+	}
+
+	&__canvas {
+		position: absolute;
+		inset: 0;
+		display: block;
+		z-index: var(--z-canvas);
+	}
+
+	&__hud {
+		position: absolute;
+		top: 10px;
+		left: 12px;
+		right: 12px;
+		z-index: var(--z-hud);
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		pointer-events: none;
+	}
+
+	&__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 4px 8px;
+		padding: 4px 8px;
+		border-radius: var(--radius-xs);
+		pointer-events: auto;
+		background-color: var(--sg-bar-bg);
+		border: 1px solid var(--sg-border);
+	}
+
+	&__group {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		min-width: 0;
+		gap: 4px;
+	}
+
+	&__select {
+		height: 20px;
+		padding: 0 5px;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 10px;
+		line-height: 1;
+		cursor: pointer;
+		outline: none;
+		background-color: var(--sg-select-bg);
+		color: var(--sg-select-fg);
+		border: 1px solid var(--sg-select-border);
+	}
+
+	&__crumb {
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		white-space: nowrap;
+		color: var(--sg-crumb-fg);
+
+		&--strong {
+			--sg-crumb-fg: var(--color-title);
+		}
+		&--warn {
+			--sg-crumb-fg: var(--color-amber);
+		}
+	}
+
+	&__drift {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 5px 10px;
+		border-radius: var(--radius-xs);
+		pointer-events: auto;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		background-color: var(--sg-drift-bg);
+		border: 1px solid var(--sg-drift-border);
+		color: var(--sg-drift-fg);
+	}
+
+	&__drift-text {
+		flex: 1;
+		min-width: 0;
+		color: var(--sg-drift-fg);
+	}
+
+	&__controls {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		z-index: var(--z-hud);
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px;
+		border-radius: var(--radius-xs);
+		background-color: var(--sg-bar-bg);
+		border: 1px solid var(--sg-border);
+	}
+
+	&__banner {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		z-index: var(--z-hud);
+		padding: 12px 18px;
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: 11.5px;
+		text-align: center;
+		background-color: var(--sg-banner-bg);
+		border: 1px solid var(--sg-banner-border);
+		color: var(--sg-banner-fg);
+
+		&--error {
+			--sg-banner-border: var(--color-red);
+			--sg-banner-fg: var(--color-red);
+		}
+	}
+}

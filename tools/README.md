@@ -46,7 +46,7 @@ Deterministically assembles a single playable VERA20K rollup mod folder from a `
 - Automatically unions `[Extensions]` flags, `strings.ini` entries, and shared `Wasm.Tags=` comma-lists across layers
 - Tracks generated files in `.rollup-manifest.json` so re-runs are clean and idempotent
 
-No `pack.toml` rollup mod is currently shipped in this repository; the tool is retained for optional on-disk rollups. For playing several installed mods together, use VERA20K's experimental [Multi-Mod Mode](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/multi-mod-mode.md) instead.
+No `pack.toml` rollup mod is currently shipped in this repository; the tool is retained for optional on-disk rollups. For playing several installed mods together, use VERA20K's [Mod Mixing](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/modding.md#mix-mods) instead.
 
 ### Usage
 

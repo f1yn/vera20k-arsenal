@@ -4,7 +4,7 @@ Custom mods, zero-asset-redistribution compatibility setups, and shared modding 
 
 - **Parent Engine:** [YuriPlanet/vera20k](https://github.com/YuriPlanet/vera20k)
 - **Official Modding Guide:** [VERA20K Modding Docs](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/modding.md)
-- **Multi-Mod Mode (experimental):** [VERA20K Multi-Mod Docs](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/multi-mod-mode.md)
+- **Mod Mixing:** [VERA20K Mod Mixing Docs](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/modding.md#mix-mods) ([technical reference](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/multi-mod-mode.md))
 
 ## Mods
 
@@ -17,7 +17,7 @@ Custom mods, zero-asset-redistribution compatibility setups, and shared modding 
 ### Mod Types
 
 - **Native**: Built specifically for VERA20K (including VERA20K-native features, layered `[$Include]` deltas, and sandboxed Wasm modules). Ready to play directly after cloning.
-- **Network Transport**: Supplies a self-contained `net.wasm` plugin declared via `[NetTransport]` in `mod.ini` for VERA20K's `vera:net@1.0` transport surface. Excluded from gameplay rules digests so it works standalone or stacked in Multi-Mod Mode.
+- **Network Transport**: Supplies a self-contained `net.wasm` plugin declared via `[NetTransport]` in `mod.ini` for VERA20K's `vera:net@1.0` transport surface. Excluded from gameplay rules digests so it works standalone or stacked via Mod Mixing.
 - **Conversion**: Compatibility ports, normalizers, or adaptation setups for running existing _Red Alert 2_ / _Yuri's Revenge_ mods in VERA20K from a user-supplied local download.
 - **Basic**: Lightweight INI, rules, or data-only mods.
 
@@ -29,7 +29,7 @@ Shared utilities live in [tools/](tools/) (see [tools/README.md](tools/README.md
 | --- | --- |
 | [`generate_icon`](tools/README.md#generate_icon) | Generates authentic `60×48` (or optional `120×96` 2×) Westwood-style sidebar cameo PNGs with exact 5px cameo lettering, edge bevel, and rounded corners (`uv`-managed in `tools/uv.lock`). |
 | [`compose_rollup`](tools/README.md#compose_rollup) | Pure-Python deterministic rollup builder that composes a `pack.toml` base + delta layers into one playable VERA20K mod with collision checks and `strings.ini`/`[Extensions]` merging. Retained for optional on-disk rollups; not currently used by any mod in this repository. |
-| [`vera-reveal`](tools/README.md#vera-reveal) | Graph-first **Software Topography & HLD Architecture Workbench** for VERA20K (`vinext`, WebGL2, off-thread ELK.js, Rust syntax highlighting, PR Blast Radius slicing, Cut-Plane workbench, and unlimited-default Atlas Packets). Live demo: [vera-reveal.flyn.workers.dev](https://vera-reveal.flyn.workers.dev). |
+| [`vera-reveal`](tools/vera-reveal/) | Graph-first **Software Topography & HLD Architecture Workbench** for VERA20K (`vinext`, WebGL2, off-thread ELK.js, Rust syntax highlighting, PR Blast Radius slicing, Cut-Plane workbench, and unlimited-default Atlas Packets). Live demo: [vera-reveal.flyn.workers.dev](https://vera-reveal.flyn.workers.dev) · [overview](tools/README.md#vera-reveal). |
 
 Mod-specific scripts live alongside their target mod ([deezire20K/scripts/](deezire20K/scripts/) and [dogs-of-war/scripts/](dogs-of-war/scripts/)).
 
@@ -43,7 +43,7 @@ Mod-specific scripts live alongside their target mod ([deezire20K/scripts/](deez
    - **Standalone Native mods** (such as [Dogs of War](dogs-of-war/)): ready to use immediately — no extra setup required.
    - **Conversion mods** (such as [DeeZire 20K](deezire20K/)): follow the mod's `README.md` to prepare your local download first (`python3 Mods/deezire20K/scripts/deezire_compat.py`).
 3. Launch VERA20K, open **Options → Mods**, select a mod, and click **Use This Mod**.
-   - To combine several installed mods (for example [DeeZire 20K](deezire20K/) plus [Dogs of War](dogs-of-war/)) in a chosen load order without building an on-disk rollup, turn on VERA20K's experimental [Multi-Mod Mode](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/multi-mod-mode.md) under **Options → General → Experimental**, then select the mods in **Options → Mods**.
+   - To combine several installed mods (for example [DeeZire 20K](deezire20K/) plus [Dogs of War](dogs-of-war/)) in a chosen load order without building an on-disk rollup, use VERA20K's [Mod Mixing](https://github.com/YuriPlanet/vera20k/blob/main/docs/en/modding.md#mix-mods) directly in **Options → Mods**.
 4. Select **No mod** at any time to return to the unmodded game. Your original game files are never modified.
 
 ## Licensing & Legal

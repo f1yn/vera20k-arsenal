@@ -447,6 +447,18 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 	const [guardFilterMask, setGuardFilterMask] = useState(0);
 	const [railCollapsed, setRailCollapsed] = useState(false);
 	const [drawerCollapsed, setDrawerCollapsed] = useState(false);
+
+	useEffect(() => {
+		const width = window.innerWidth;
+		if (width < 1300) {
+			queueMicrotask(() => {
+				setDrawerCollapsed(true);
+				if (width < 900) {
+					setRailCollapsed(true);
+				}
+			});
+		}
+	}, []);
 	const [inspectorTab, setInspectorTab] = useState<InspectorTabMode>("inspect");
 	const [layoutConfig, setLayoutConfigState] = useState<LayoutConfigState>(DEFAULT_LAYOUT_CONFIG);
 	const [urlDriftNotice, setUrlDriftNotice] = useState<UrlDriftNotice | null>(null);

@@ -38,7 +38,11 @@ function RevealConsoleShell(): ReactNode {
 			/>
 			<TopographyRail />
 			{activeView === "topography" ? <MacroTopographyCanvas /> : <SubgraphCanvas />}
-			<InspectorDrawer />
+			<InspectorDrawer
+				onOpenPacket={() => {
+					setPacketOpen(true);
+				}}
+			/>
 			{packetOpen ? (
 				<PacketExportModal
 					onClose={() => {

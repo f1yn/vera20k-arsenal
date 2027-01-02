@@ -62,4 +62,34 @@
 		flex: none;
 		background-color: var(--topbar-divider-bg);
 	}
+
+	&__compact-only {
+		display: none;
+	}
+
+	@media (max-width: 1299px) {
+		&__compact-only {
+			display: inline-flex;
+		}
+
+		&__compact-hidden {
+			display: none;
+		}
+
+		&__divider--compact-hidden {
+			display: none;
+		}
+
+		&__group--compact-hidden {
+			display: none;
+		}
+
+		&__group--search {
+			display: none;
+		}
+
+		&__group--actions {
+			margin-left: auto;
+		}
+	}
 }

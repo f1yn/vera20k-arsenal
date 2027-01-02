@@ -87,6 +87,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 
 			<div className="reveal-topbar__group">
 				<PillButton
+					mix="reveal-topbar__compact-hidden"
 					tone={activeView === "subgraph" ? "active" : "neutral"}
 					onClick={() => {
 						setActiveView("subgraph");
@@ -95,6 +96,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 					{t("nav.subgraph")}
 				</PillButton>
 				<PillButton
+					mix="reveal-topbar__compact-hidden"
 					tone={activeView === "topography" ? "active" : "neutral"}
 					onClick={() => {
 						setActiveView("topography");
@@ -102,11 +104,24 @@ export function TopBar(props: TopBarProps): ReactNode {
 				>
 					{t("nav.topography")}
 				</PillButton>
+				<PillButton
+					mix="reveal-topbar__compact-only"
+					tone="active"
+					onClick={() => {
+						setActiveView(activeView === "subgraph" ? "topography" : "subgraph");
+					}}
+					title={activeView === "subgraph" ? t("nav.topography") : t("nav.subgraph")}
+				>
+					{activeView === "subgraph" ? t("nav.subgraph") : t("nav.topography")}
+				</PillButton>
 			</div>
 
-			<span className="reveal-topbar__divider" aria-hidden="true" />
+			<span
+				className="reveal-topbar__divider reveal-topbar__divider--compact-hidden"
+				aria-hidden="true"
+			/>
 
-			<div className="reveal-topbar__group">
+			<div className="reveal-topbar__group reveal-topbar__group--compact-hidden">
 				<PillButton
 					tone={isC1 ? "active" : "neutral"}
 					onClick={() => {
@@ -137,10 +152,11 @@ export function TopBar(props: TopBarProps): ReactNode {
 				<SearchBar />
 			</div>
 
-			<div className="reveal-topbar__group">
+			<div className="reveal-topbar__group reveal-topbar__group--actions">
 				{manifest?.mode === "local" ? (
 					<>
 						<PillButton
+							mix="reveal-topbar__compact-hidden"
 							disabled={refreshing}
 							onClick={() => {
 								void refreshAtlas();
@@ -150,6 +166,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 							{refreshing ? t("topbar.refreshing") : t("topbar.refresh")}
 						</PillButton>
 						<PillButton
+							mix="reveal-topbar__compact-hidden"
 							tone={
 								diffOverlay !== null && prBlastRadius === null ? "amber" : "neutral"
 							}
@@ -185,7 +202,11 @@ export function TopBar(props: TopBarProps): ReactNode {
 					{linkCopied ? t("topbar.copiedLink") : t("topbar.copyLink")}
 				</PillButton>
 				{props.onOpenPacket !== undefined ? (
-					<PillButton tone="teal" onClick={props.onOpenPacket}>
+					<PillButton
+						mix="reveal-topbar__compact-hidden"
+						tone="teal"
+						onClick={props.onOpenPacket}
+					>
 						{t("topbar.exportPacket")}
 					</PillButton>
 				) : null}

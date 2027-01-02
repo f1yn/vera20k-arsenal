@@ -10,6 +10,7 @@ import { useI18n } from "../../../i18n/use-i18n";
 import { NodeGuardFlags } from "../../../shared/contracts";
 import { useRevealStore } from "../../state/reveal-store";
 import { PillButton } from "../Pill/Pill";
+import { SearchBar } from "../SearchBar/SearchBar";
 
 import "./TopographyRail.scss";
 
@@ -36,6 +37,7 @@ export function TopographyRail(): ReactNode {
 		railCollapsed,
 		toggleExpandC1,
 		toggleExpandC2,
+		applyPreset,
 		setSelectedNode,
 		assignToCutPartition,
 		toggleUnwrapFacades,
@@ -119,9 +121,40 @@ export function TopographyRail(): ReactNode {
 		? (meta?.meta.total_file_count ?? 0)
 		: (meta?.meta.prod_file_count ?? 0);
 	const edgeCount = meta?.meta.edge_count ?? 0;
+	const isC1 = frontier.expandedC1.length === 0 && frontier.expandedC2.length === 0;
 
 	return (
 		<aside className="reveal-rail">
+			<div className="reveal-rail__compact-nav">
+				<div className="reveal-rail__presets">
+					<PillButton
+						tone={isC1 ? "active" : "neutral"}
+						onClick={() => {
+							applyPreset("c1");
+						}}
+					>
+						{t("preset.c1")}
+					</PillButton>
+					<PillButton
+						tone={!isC1 && c2Lens === "crates" ? "active" : "neutral"}
+						onClick={() => {
+							applyPreset("c2-crates");
+						}}
+					>
+						{t("preset.c2Crates")}
+					</PillButton>
+					<PillButton
+						tone={!isC1 && c2Lens === "subsystems" ? "active" : "neutral"}
+						onClick={() => {
+							applyPreset("c2-subsystems");
+						}}
+					>
+						{t("preset.c2Subs")}
+					</PillButton>
+				</div>
+				<SearchBar compact />
+			</div>
+
 			<div className="reveal-rail__head">
 				<span>{c2Lens === "crates" ? t("rail.titleCrates") : t("rail.titleSubs")}</span>
 				<span>{meta?.meta.domain_count ?? 0} C1</span>

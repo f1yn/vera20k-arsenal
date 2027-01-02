@@ -34,6 +34,15 @@
 	border-left: 1px solid var(--drawer-border);
 
 	/* 4. Elements, Delegation & Modifiers */
+	&__compact-actions {
+		display: none;
+		flex-wrap: wrap;
+		gap: 4px;
+		flex: none;
+		padding: var(--space-2) var(--space-3);
+		border-bottom: 1px solid var(--drawer-border);
+	}
+
 	&__head {
 		display: flex;
 		align-items: center;
@@ -230,6 +239,12 @@
 		&:hover,
 		&:focus-visible {
 			--drawer-foot-btn-opacity: 1;
+		}
+	}
+
+	@media (max-width: 1299px) {
+		&__compact-actions {
+			display: flex;
 		}
 	}
 }

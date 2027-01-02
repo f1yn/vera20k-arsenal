@@ -107,14 +107,22 @@ function parseNodeKeyRef(
 	return null;
 }
 
+/** Props for InspectorDrawer. */
+export interface InspectorDrawerProps {
+	/** Callback opening the Harness Atlas Packet export modal. */
+	readonly onOpenPacket?: () => void;
+}
+
 /**
  * Render the contextual Right Inspector Drawer.
  *
+ * @param props - Optional modal trigger callback.
  * @returns InspectorDrawer aside element.
  */
-export function InspectorDrawer(): ReactNode {
+export function InspectorDrawer(props: InspectorDrawerProps = {}): ReactNode {
 	const { t } = useI18n();
 	const {
+		manifest,
 		meta,
 		parsedGraph,
 		workerClient,
@@ -128,9 +136,17 @@ export function InspectorDrawer(): ReactNode {
 		drawerCollapsed,
 		inspectorTab,
 		cutPartitions,
+		diffOverlay,
+		diffLoading,
+		diffError,
+		refreshing,
+		refreshNotice,
+		refreshError,
 		prBlastRadius,
 		prFrontierResult,
 		clearPrBlastRadius,
+		toggleDiffOverlay,
+		refreshAtlas,
 		setSelectedNode,
 		setSelectedEdge,
 		setSelectedPort,
@@ -238,6 +254,43 @@ export function InspectorDrawer(): ReactNode {
 
 	return (
 		<aside className="reveal-drawer">
+			{manifest?.mode === "local" || props.onOpenPacket !== undefined ? (
+				<div className="reveal-drawer__compact-actions">
+					{manifest?.mode === "local" ? (
+						<>
+							<PillButton
+								disabled={refreshing}
+								onClick={() => {
+									void refreshAtlas();
+								}}
+								title={refreshError ?? refreshNotice ?? t("topbar.refresh")}
+							>
+								{refreshing ? t("topbar.refreshing") : t("topbar.refresh")}
+							</PillButton>
+							<PillButton
+								tone={
+									diffOverlay !== null && prBlastRadius === null
+										? "amber"
+										: "neutral"
+								}
+								disabled={diffLoading}
+								onClick={() => {
+									void toggleDiffOverlay();
+								}}
+								title={diffError ?? t("topbar.diff")}
+							>
+								{diffLoading ? t("topbar.diffLoading") : t("topbar.diff")}
+							</PillButton>
+						</>
+					) : null}
+					{props.onOpenPacket !== undefined ? (
+						<PillButton tone="teal" onClick={props.onOpenPacket}>
+							{t("topbar.exportPacket")}
+						</PillButton>
+					) : null}
+				</div>
+			) : null}
+
 			<div className="reveal-drawer__head">
 				<span>{t("inspector.title")}</span>
 				<span>

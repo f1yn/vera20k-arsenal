@@ -26,6 +26,21 @@
 	border-right: 1px solid var(--rail-border);
 
 	/* 4. Elements, Delegation & Modifiers */
+	&__compact-nav {
+		display: none;
+		flex-direction: column;
+		gap: 6px;
+		flex: none;
+		padding: var(--space-2) var(--space-3);
+		border-bottom: 1px solid var(--rail-border);
+	}
+
+	&__presets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
 	&__head {
 		display: flex;
 		align-items: center;
@@ -112,6 +127,12 @@
 		}
 		&--warn {
 			--rail-val-fg: var(--color-amber);
+		}
+	}
+
+	@media (max-width: 1299px) {
+		&__compact-nav {
+			display: flex;
 		}
 	}
 }

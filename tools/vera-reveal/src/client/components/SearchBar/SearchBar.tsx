@@ -26,12 +26,19 @@ const QUICK_FACETS: readonly {
 	{ labelKey: "search.facetHasVa", token: "has:va", tone: "violet" },
 ];
 
+/** Props for SearchBar. */
+export interface SearchBarProps {
+	/** Render in full-width compact sidebar mode instead of the topbar. */
+	readonly compact?: boolean;
+}
+
 /**
  * Render the live search input and contextual facet/action popover.
  *
+ * @param props - Optional compact layout flag.
  * @returns SearchBar element.
  */
-export function SearchBar(): ReactNode {
+export function SearchBar(props: SearchBarProps = {}): ReactNode {
 	const { t } = useI18n();
 	const {
 		searchQuery,
@@ -63,7 +70,7 @@ export function SearchBar(): ReactNode {
 	const hitCount = salienceResult?.topHits.length ?? 0;
 
 	return (
-		<div className="reveal-search">
+		<div className={`reveal-search${props.compact === true ? " reveal-search--compact" : ""}`}>
 			<input
 				ref={inputRef}
 				type="text"
@@ -93,11 +100,17 @@ export function SearchBar(): ReactNode {
 					×
 				</PillButton>
 			) : (
-				<span className="reveal-search__kbd">⌘K</span>
+				<span
+					className={`reveal-search__kbd${props.compact === true ? " reveal-search__kbd--compact" : ""}`}
+				>
+					⌘K
+				</span>
 			)}
 
 			{focused ? (
-				<div className="reveal-search__popover">
+				<div
+					className={`reveal-search__popover${props.compact === true ? " reveal-search__popover--compact" : ""}`}
+				>
 					<div className="reveal-search__row">
 						{QUICK_FACETS.map((facet) => (
 							<PillButton

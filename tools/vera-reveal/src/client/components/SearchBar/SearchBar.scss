@@ -86,4 +86,21 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--search-meta-fg);
 	}
+
+	&--compact {
+		flex: none;
+		width: 100%;
+		min-width: 0;
+		max-width: none;
+	}
+
+	&__kbd--compact {
+		display: none;
+	}
+
+	&__popover--compact {
+		left: 0;
+		right: 0;
+		min-width: 0;
+	}
 }

@@ -62,9 +62,10 @@
 
 	/* Font Stacks — Official VERA20K Noto Sans (SIL OFL 1.1) + CJK & tabular mono */
 	--font-sans:
-		"VERA Noto Sans", "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-		system-ui, -apple-system, sans-serif;
-	--font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+		"VERA Noto Sans", "Noto Sans", "PingFang SC", "Hiragino Sans GB",
+		"Microsoft YaHei", system-ui, -apple-system, sans-serif;
+	--font-mono:
+		ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
 	/* Spacing & Geometry */
 	--space-1: 4px;
@@ -75,7 +76,7 @@
 	--radius-sm: 4px;
 	--topbar-height: 46px;
 	--rail-width: 268px;
-	--drawer-width: 312px;
+	--drawer-width: min(max(312px, 30vw), 768px);
 
 	/* Layering */
 	--z-canvas: 1;

@@ -9,7 +9,7 @@ import { useState, type ReactNode } from "react";
 import { useI18n } from "../../../i18n/use-i18n";
 import { copyTextToClipboard } from "../../clipboard";
 import { useRevealStore } from "../../state/reveal-store";
-import { PillBadge, PillButton } from "../Pill/Pill";
+import { PillButton } from "../Pill/Pill";
 import { SearchBar } from "../SearchBar/SearchBar";
 
 import "./TopBar.scss";
@@ -52,6 +52,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 		toggleDrawer,
 		toggleDiffOverlay,
 		refreshAtlas,
+		resetToInitialState,
 		buildShareUrl,
 	} = useRevealStore();
 	const [linkCopied, setLinkCopied] = useState(false);
@@ -86,6 +87,14 @@ export function TopBar(props: TopBarProps): ReactNode {
 			<span className="reveal-topbar__divider" aria-hidden="true" />
 
 			<div className="reveal-topbar__group">
+				<PillButton
+					mix="reveal-topbar__icon-btn"
+					onClick={resetToInitialState}
+					title={t("topbar.reset")}
+					aria-label={t("topbar.reset")}
+				>
+					↺
+				</PillButton>
 				<PillButton
 					mix="reveal-topbar__compact-hidden"
 					tone={activeView === "subgraph" ? "active" : "neutral"}
@@ -179,8 +188,6 @@ export function TopBar(props: TopBarProps): ReactNode {
 							{diffLoading ? t("topbar.diffLoading") : t("topbar.diff")}
 						</PillButton>
 					</>
-				) : manifest?.mode === "static" ? (
-					<PillBadge>{t("topbar.snapshot")}</PillBadge>
 				) : null}
 				{props.onOpenPrBlastRadius !== undefined ? (
 					<PillButton

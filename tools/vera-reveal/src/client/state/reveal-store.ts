@@ -187,6 +187,8 @@ export interface RevealUiState {
 	readonly fps: number;
 	/** Toggle active color theme between dark and light. */
 	readonly toggleTheme: () => void;
+	/** Reset view, selection, filters, overlays, and URL back to initial defaults. */
+	readonly resetToInitialState: () => void;
 	/** Switch between View A topography and View B subgraph. */
 	readonly setActiveView: (view: ActiveViewMode) => void;
 	/** Switch between Crates and Subsystems C2 lenses. */
@@ -832,6 +834,35 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 		setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 	}, []);
 
+	const resetToInitialState = useCallback(() => {
+		setActiveViewState("subgraph");
+		setC2LensState("crates");
+		setFrontier(DEFAULT_FRONTIER);
+		setSearchQueryState("");
+		setSalienceResult(null);
+		setHoveredFileId(null);
+		setSelectedNode(null);
+		setSelectedEdge(null);
+		setSelectedPort(null);
+		setBrushedSet(new Set<number>());
+		setUnwrapFacades(false);
+		setIncludeTests(false);
+		setGuardFilterMask(0);
+		setInspectorTab("inspect");
+		setLayoutConfigState(DEFAULT_LAYOUT_CONFIG);
+		setUrlDriftNotice(null);
+		setCutPartitions([]);
+		setPrunedSymbolIds([]);
+		setCutPlaneResult(null);
+		setDiffOverlay(null);
+		setDiffError(null);
+		setPrBlastRadius(null);
+		setPrSliceScopeState("blast");
+		if (typeof window !== "undefined") {
+			window.history.replaceState(null, "", window.location.pathname);
+		}
+	}, []);
+
 	const setC2Lens = useCallback((lens: C2LensMode) => {
 		setC2LensState(lens);
 		setFrontier((prev) => ({ ...prev, c2Lens: lens, expandedC2: [] }));
@@ -1332,6 +1363,7 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 			refreshError,
 			fps,
 			toggleTheme,
+			resetToInitialState,
 			setActiveView,
 			setC2Lens,
 			applyPreset,
@@ -1411,6 +1443,7 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 			refreshError,
 			fps,
 			toggleTheme,
+			resetToInitialState,
 			setC2Lens,
 			applyPreset,
 			setSearchQuery,

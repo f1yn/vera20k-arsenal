@@ -34,6 +34,14 @@
 	border-left: 1px solid var(--drawer-border);
 
 	/* 4. Elements, Delegation & Modifiers */
+	&--collapsed {
+		border-left: none;
+	}
+
+	&__mobile-only {
+		display: none;
+	}
+
 	&__compact-actions {
 		display: none;
 		flex-wrap: wrap;
@@ -245,6 +253,12 @@
 	@media (max-width: 1299px) {
 		&__compact-actions {
 			display: flex;
+		}
+	}
+
+	@media (max-width: 899px) {
+		&__mobile-only {
+			display: inline-flex;
 		}
 	}
 }

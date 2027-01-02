@@ -73,6 +73,8 @@ export function SearchBar(props: SearchBarProps = {}): ReactNode {
 		<div className={`reveal-search${props.compact === true ? " reveal-search--compact" : ""}`}>
 			<input
 				ref={inputRef}
+				id={props.compact === true ? "reveal-search-compact" : "reveal-search-input"}
+				name="search"
 				type="text"
 				className="reveal-search__input"
 				placeholder={t("search.placeholder")}

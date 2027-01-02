@@ -200,11 +200,11 @@ describe("PR blast-radius parser and overlay integration", () => {
 		expect(source).toContain('t("topbar.importPrBr")');
 		// Import PR BR must live outside the local-mode conditional branch.
 		const localIdx = source.indexOf('manifest?.mode === "local"');
-		const staticIdx = source.indexOf('manifest?.mode === "static"');
+		const localCloseIdx = source.indexOf(") : null}", localIdx);
 		const importIdx = source.indexOf('t("topbar.importPrBr")');
 		expect(localIdx).toBeGreaterThan(-1);
-		expect(staticIdx).toBeGreaterThan(localIdx);
-		expect(importIdx).toBeGreaterThan(staticIdx);
+		expect(localCloseIdx).toBeGreaterThan(localIdx);
+		expect(importIdx).toBeGreaterThan(localCloseIdx);
 	});
 
 	it("builds a bounded mixed-resolution PR frontier with C2 fan-out and outbound deps", () => {

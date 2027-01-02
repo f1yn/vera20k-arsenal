@@ -153,6 +153,8 @@ export interface RevealUiState {
 	readonly inspectorTab: InspectorTabMode;
 	/** Active View B layout, density, routing, and C4 port configuration. */
 	readonly layoutConfig: LayoutConfigState;
+	/** Whether initial URL query/hash hydration has completed. */
+	readonly urlHydrated: boolean;
 	/** Non-blocking URL drift diagnostics, or null when clean. */
 	readonly urlDriftNotice: UrlDriftNotice | null;
 	/** Named cut-plane partitions S1..Sm. */
@@ -463,6 +465,7 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 	}, []);
 	const [inspectorTab, setInspectorTab] = useState<InspectorTabMode>("inspect");
 	const [layoutConfig, setLayoutConfigState] = useState<LayoutConfigState>(DEFAULT_LAYOUT_CONFIG);
+	const [urlHydrated, setUrlHydrated] = useState(false);
 	const [urlDriftNotice, setUrlDriftNotice] = useState<UrlDriftNotice | null>(null);
 	const [urlHistoryTick, setUrlHistoryTick] = useState(0);
 	const [cutPartitions, setCutPartitions] = useState<readonly NodeSelection[]>([]);
@@ -744,10 +747,12 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 				const hydrated = hydrateUrlState(decoded, meta);
 				hydratedRef.current = true;
 				applyUrlHydration(hydrated, meta, parsedGraph);
+				setUrlHydrated(true);
 				applied = true;
 			} catch {
 				if (!cancelled) {
 					hydratedRef.current = true;
+					setUrlHydrated(true);
 					setUrlHistoryTick((prev) => prev + 1);
 					applied = true;
 				}
@@ -1398,6 +1403,7 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 			isolateHitsToSubgraph,
 			isolatePathInSubgraph,
 			layoutConfig,
+			urlHydrated,
 			urlDriftNotice,
 			setLayoutConfig,
 			dismissUrlDriftNotice,
@@ -1470,6 +1476,7 @@ export function RevealStoreProvider(props: { readonly children: ReactNode }): Re
 			isolateHitsToSubgraph,
 			isolatePathInSubgraph,
 			layoutConfig,
+			urlHydrated,
 			urlDriftNotice,
 			setActiveView,
 			setLayoutConfig,

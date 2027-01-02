@@ -92,4 +92,10 @@
 			margin-left: auto;
 		}
 	}
+
+	@media (max-width: 899px) {
+		&__mobile-hidden {
+			display: none;
+		}
+	}
 }

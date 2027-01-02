@@ -42,6 +42,9 @@ function RevealConsoleShell(): ReactNode {
 				onOpenPacket={() => {
 					setPacketOpen(true);
 				}}
+				onOpenPrBlastRadius={() => {
+					setPrModalOpen(true);
+				}}
 			/>
 			{packetOpen ? (
 				<PacketExportModal

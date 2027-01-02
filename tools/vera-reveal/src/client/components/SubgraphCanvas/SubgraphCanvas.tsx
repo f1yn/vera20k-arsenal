@@ -86,6 +86,7 @@ export function SubgraphCanvas(): ReactNode {
 		prFrontierResult,
 		diffOverlayResult,
 		layoutConfig,
+		urlHydrated,
 		urlDriftNotice,
 		dismissUrlDriftNotice,
 		setSearchQuery,
@@ -105,6 +106,13 @@ export function SubgraphCanvas(): ReactNode {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 	const rendererRef = useRef<ElkSubgraphCanvasRenderer | null>(null);
 	const dragRef = useRef<DragState | null>(null);
+	const lastTapRef = useRef<{
+		readonly time: number;
+		readonly x: number;
+		readonly y: number;
+		readonly level: 1 | 2;
+		readonly id: number;
+	} | null>(null);
 	const hasFitRef = useRef(false);
 	const lastLayoutHashRef = useRef("");
 
@@ -192,7 +200,7 @@ export function SubgraphCanvas(): ReactNode {
 	}, [theme]);
 
 	useEffect(() => {
-		if (status !== "ready" || workerClient === null || meta === null) {
+		if (status !== "ready" || !urlHydrated || workerClient === null || meta === null) {
 			return;
 		}
 		let cancelled = false;
@@ -261,6 +269,7 @@ export function SubgraphCanvas(): ReactNode {
 		};
 	}, [
 		status,
+		urlHydrated,
 		workerClient,
 		meta,
 		frontier,
@@ -409,26 +418,54 @@ export function SubgraphCanvas(): ReactNode {
 		}
 		const hit = renderer.hitTestScreen(drag.lastX, drag.lastY);
 		if (hit === null) {
+			lastTapRef.current = null;
 			setSelectedNode(null);
 			setSelectedEdge(null);
 			setSelectedPort(null);
 			return;
 		}
 		if (hit.kind === "toggle") {
+			lastTapRef.current = null;
 			toggleNodeExpand(hit.node.level, hit.node.id);
 			return;
 		}
 		if (hit.kind === "port") {
+			lastTapRef.current = null;
 			setSelectedPort(hit.port);
 			setSelectedEdge(null);
 			setSelectedNode({ level: 3, id: hit.node.id });
 			return;
 		}
 		if (hit.kind === "edge") {
+			lastTapRef.current = null;
 			setSelectedEdge(hit.edge);
 			setSelectedPort(null);
 			setSelectedNode(null);
 			return;
+		}
+		if (event.pointerType !== "mouse" && (hit.node.level === 1 || hit.node.level === 2)) {
+			const now = performance.now();
+			const prev = lastTapRef.current;
+			if (
+				prev !== null &&
+				prev.level === hit.node.level &&
+				prev.id === hit.node.id &&
+				now - prev.time <= 350 &&
+				Math.hypot(drag.lastX - prev.x, drag.lastY - prev.y) <= 28
+			) {
+				lastTapRef.current = null;
+				toggleNodeExpand(hit.node.level, hit.node.id);
+				return;
+			}
+			lastTapRef.current = {
+				time: now,
+				x: drag.lastX,
+				y: drag.lastY,
+				level: hit.node.level,
+				id: hit.node.id,
+			};
+		} else {
+			lastTapRef.current = null;
 		}
 		setSelectedEdge(null);
 		setSelectedPort(null);
@@ -589,6 +626,8 @@ export function SubgraphCanvas(): ReactNode {
 
 					<div className="reveal-subgraph__group">
 						<select
+							id="reveal-layout-algorithm"
+							name="layoutAlgorithm"
 							className="reveal-subgraph__select"
 							aria-label={t("layout.algAria")}
 							value={algorithm}
@@ -610,6 +649,8 @@ export function SubgraphCanvas(): ReactNode {
 							<option value="compact">{t("layout.algCompact")}</option>
 						</select>
 						<select
+							id="reveal-layout-group"
+							name="layoutGroup"
 							className="reveal-subgraph__select"
 							aria-label={t("layout.groupAria")}
 							value={groupMode}
@@ -625,6 +666,8 @@ export function SubgraphCanvas(): ReactNode {
 							<option value="seam">{t("layout.groupSeam")}</option>
 						</select>
 						<select
+							id="reveal-layout-density"
+							name="layoutDensity"
 							className="reveal-subgraph__select"
 							aria-label={t("layout.densityAria")}
 							value={density}
@@ -727,7 +770,7 @@ export function SubgraphCanvas(): ReactNode {
 				) : null}
 			</div>
 
-			{layoutLoading && layout === null ? (
+			{(status === "loading" || !urlHydrated || layoutLoading) && layoutError === null ? (
 				<div className="reveal-subgraph__banner">{t("subgraph.loading")}</div>
 			) : null}
 			{layoutError !== null ? (

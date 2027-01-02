@@ -111,6 +111,8 @@ function parseNodeKeyRef(
 export interface InspectorDrawerProps {
 	/** Callback opening the Harness Atlas Packet export modal. */
 	readonly onOpenPacket?: () => void;
+	/** Callback opening the Import PR Blast Radius modal. */
+	readonly onOpenPrBlastRadius?: () => void;
 }
 
 /**
@@ -224,7 +226,7 @@ export function InspectorDrawer(props: InspectorDrawerProps = {}): ReactNode {
 	}, [fileSymbols, symFilter]);
 
 	if (drawerCollapsed) {
-		return <aside className="reveal-drawer" aria-hidden="true" />;
+		return <aside className="reveal-drawer reveal-drawer--collapsed" aria-hidden="true" />;
 	}
 
 	const headerTag =
@@ -286,6 +288,15 @@ export function InspectorDrawer(props: InspectorDrawerProps = {}): ReactNode {
 					{props.onOpenPacket !== undefined ? (
 						<PillButton tone="teal" onClick={props.onOpenPacket}>
 							{t("topbar.exportPacket")}
+						</PillButton>
+					) : null}
+					{props.onOpenPrBlastRadius !== undefined ? (
+						<PillButton
+							mix="reveal-drawer__mobile-only"
+							tone={prBlastRadius !== null ? "amber" : "neutral"}
+							onClick={props.onOpenPrBlastRadius}
+						>
+							{t("topbar.importPrBr")}
 						</PillButton>
 					) : null}
 				</div>

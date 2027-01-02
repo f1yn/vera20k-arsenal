@@ -4,7 +4,7 @@
  * Collapsible left topography rail showing C1->C2->C3 hierarchy, salience meters, and index stats.
  */
 
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useI18n } from "../../../i18n/use-i18n";
 import { NodeGuardFlags } from "../../../shared/contracts";
@@ -16,13 +16,45 @@ import "./TopographyRail.scss";
 
 const MAX_VISIBLE_C3_PER_CONTAINER = 40;
 
+function formatRelativeCommitTime(
+	iso: string,
+	locale: string,
+): { readonly relative: string; readonly exact: string } | null {
+	const ms = Date.parse(iso);
+	if (Number.isNaN(ms)) {
+		return null;
+	}
+	const diffSec = Math.round((ms - Date.now()) / 1000);
+	const absSec = Math.abs(diffSec);
+	const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+	let relative: string;
+	if (absSec < 60) {
+		relative = rtf.format(diffSec, "second");
+	} else if (absSec < 3600) {
+		relative = rtf.format(Math.round(diffSec / 60), "minute");
+	} else if (absSec < 86_400) {
+		relative = rtf.format(Math.round(diffSec / 3600), "hour");
+	} else if (absSec < 2_592_000) {
+		relative = rtf.format(Math.round(diffSec / 86_400), "day");
+	} else if (absSec < 31_536_000) {
+		relative = rtf.format(Math.round(diffSec / 2_592_000), "month");
+	} else {
+		relative = rtf.format(Math.round(diffSec / 31_536_000), "year");
+	}
+	const exact = new Date(ms).toLocaleString(undefined, {
+		dateStyle: "medium",
+		timeStyle: "short",
+	});
+	return { relative, exact };
+}
+
 /**
  * Render the Left Topography Rail.
  *
  * @returns TopographyRail aside element.
  */
 export function TopographyRail(): ReactNode {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const {
 		manifest,
 		meta,
@@ -44,6 +76,25 @@ export function TopographyRail(): ReactNode {
 		toggleIncludeTests,
 		setGuardFilterMask,
 	} = useRevealStore();
+	const [commitTime, setCommitTime] = useState<{
+		readonly relative: string;
+		readonly exact: string;
+	} | null>(null);
+	const generatedUtc = meta?.meta.generated_utc ?? null;
+
+	useEffect(() => {
+		if (generatedUtc === null) {
+			return;
+		}
+		const update = (): void => {
+			setCommitTime(formatRelativeCommitTime(generatedUtc, locale));
+		};
+		queueMicrotask(update);
+		const timer = window.setInterval(update, 60_000);
+		return () => {
+			window.clearInterval(timer);
+		};
+	}, [generatedUtc, locale]);
 
 	const childrenByDomain = useMemo(() => {
 		const map = new Map<
@@ -103,7 +154,7 @@ export function TopographyRail(): ReactNode {
 	}, [meta, c2Lens, frontier.expandedC2, includeTests]);
 
 	if (railCollapsed) {
-		return <aside className="reveal-rail" aria-hidden="true" />;
+		return <aside className="reveal-rail reveal-rail--collapsed" aria-hidden="true" />;
 	}
 
 	const containerSal = salienceResult?.containerSalience;
@@ -380,8 +431,16 @@ export function TopographyRail(): ReactNode {
 			<div className="reveal-rail__stats" aria-label={t("stats.ariaLabel")}>
 				<div className="reveal-rail__stats-row">
 					<span className="reveal-rail__stats-key">{t("stats.commit")}</span>
-					<span className="reveal-rail__stats-val reveal-rail__stats-val--strong">
-						{shortSha}
+					<span
+						className="reveal-rail__stats-commit"
+						title={commitTime !== null ? commitTime.exact : undefined}
+					>
+						<span className="reveal-rail__stats-val reveal-rail__stats-val--strong">
+							{shortSha}
+						</span>
+						{commitTime !== null ? (
+							<span className="reveal-rail__stats-time">{commitTime.relative}</span>
+						) : null}
 					</span>
 				</div>
 				<div className="reveal-rail__stats-grid">

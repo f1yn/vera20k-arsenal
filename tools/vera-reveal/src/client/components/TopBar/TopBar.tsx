@@ -191,6 +191,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 				) : null}
 				{props.onOpenPrBlastRadius !== undefined ? (
 					<PillButton
+						mix="reveal-topbar__mobile-hidden"
 						tone={prBlastRadius !== null ? "amber" : "neutral"}
 						onClick={props.onOpenPrBlastRadius}
 					>
@@ -201,6 +202,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 
 			<div className="reveal-topbar__group">
 				<PillButton
+					mix="reveal-topbar__mobile-hidden"
 					tone={linkCopied ? "teal" : "neutral"}
 					onClick={() => {
 						void handleCopyLink();

@@ -638,6 +638,7 @@ export function createElkSubgraphCanvasRenderer(
 
 		// Pass 2: Orthogonal rounded-corner edge bundles.
 		const showEdgeLabels = camera.zoom >= 0.62;
+		let hoveredEdgeLabel: { readonly edge: LaidOutEdge; readonly color: string } | null = null;
 		for (const edge of layout.edges) {
 			const isSelected = highlight.selectedEdgeId === edge.id;
 			const isHovered = hoveredEdgeId === edge.id;
@@ -687,18 +688,22 @@ export function createElkSubgraphCanvasRenderer(
 			drawArrowhead(ctx, edge.points, active ? 7.5 : 6, color);
 
 			if ((showEdgeLabels || active) && edge.label !== "") {
-				const mid = edgeMidpoint(edge.points);
-				ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
-				const tw = ctx.measureText(edge.label).width + 8;
-				ctx.fillStyle = palette.edgeLabelBg;
-				ctx.strokeStyle = active ? color : palette.edgeLabelBorder;
-				ctx.lineWidth = 1;
-				ctx.fillRect(mid.x - tw / 2, mid.y - 7, tw, 14);
-				ctx.strokeRect(mid.x - tw / 2, mid.y - 7, tw, 14);
-				ctx.fillStyle = active ? palette.textStrong : palette.edgeLabelFg;
-				ctx.textAlign = "center";
-				ctx.fillText(edge.label, mid.x, mid.y + 3);
-				ctx.textAlign = "left";
+				if (isHovered) {
+					hoveredEdgeLabel = { edge, color };
+				} else {
+					const mid = edgeMidpoint(edge.points);
+					ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+					const tw = ctx.measureText(edge.label).width + 8;
+					ctx.fillStyle = palette.edgeLabelBg;
+					ctx.strokeStyle = active ? color : palette.edgeLabelBorder;
+					ctx.lineWidth = 1;
+					ctx.fillRect(mid.x - tw / 2, mid.y - 7, tw, 14);
+					ctx.strokeRect(mid.x - tw / 2, mid.y - 7, tw, 14);
+					ctx.fillStyle = active ? palette.textStrong : palette.edgeLabelFg;
+					ctx.textAlign = "center";
+					ctx.fillText(edge.label, mid.x, mid.y + 3);
+					ctx.textAlign = "left";
+				}
 			}
 			ctx.restore();
 		}
@@ -895,6 +900,23 @@ export function createElkSubgraphCanvasRenderer(
 				}
 				ctx.textAlign = "left";
 			}
+		}
+
+		// Pass 5: Draw the hovered edge label above all nodes, edges, and ports.
+		if (hoveredEdgeLabel !== null) {
+			const { edge, color } = hoveredEdgeLabel;
+			const mid = edgeMidpoint(edge.points);
+			ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+			const tw = ctx.measureText(edge.label).width + 8;
+			ctx.fillStyle = palette.edgeLabelBg;
+			ctx.strokeStyle = color;
+			ctx.lineWidth = 1;
+			ctx.fillRect(mid.x - tw / 2, mid.y - 7, tw, 14);
+			ctx.strokeRect(mid.x - tw / 2, mid.y - 7, tw, 14);
+			ctx.fillStyle = palette.textStrong;
+			ctx.textAlign = "center";
+			ctx.fillText(edge.label, mid.x, mid.y + 3);
+			ctx.textAlign = "left";
 		}
 
 		ctx.restore();

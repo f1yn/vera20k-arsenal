@@ -166,7 +166,11 @@ export function TopographyRail(): ReactNode {
 		);
 	};
 
-	const shortSha = manifest?.commit_sha.slice(0, 8) ?? "--------";
+	const fullSha = manifest?.commit_sha ?? "";
+	const shortSha = fullSha !== "" ? fullSha.slice(0, 8) : "--------";
+	const commitTreeUrl = /^[0-9a-f]{7,40}$/i.test(fullSha)
+		? `https://github.com/YuriPlanet/vera20k/tree/${fullSha}`
+		: null;
 	const crateCount = meta?.meta.crate_count ?? 0;
 	const fileCount = includeTests
 		? (meta?.meta.total_file_count ?? 0)
@@ -435,9 +439,20 @@ export function TopographyRail(): ReactNode {
 						className="reveal-rail__stats-commit"
 						title={commitTime !== null ? commitTime.exact : undefined}
 					>
-						<span className="reveal-rail__stats-val reveal-rail__stats-val--strong">
-							{shortSha}
-						</span>
+						{commitTreeUrl !== null ? (
+							<a
+								className="reveal-rail__stats-link"
+								href={commitTreeUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								{shortSha}
+							</a>
+						) : (
+							<span className="reveal-rail__stats-val reveal-rail__stats-val--strong">
+								{shortSha}
+							</span>
+						)}
 						{commitTime !== null ? (
 							<span className="reveal-rail__stats-time">{commitTime.relative}</span>
 						) : null}

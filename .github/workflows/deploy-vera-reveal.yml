@@ -3,7 +3,7 @@ name: Deploy VERA Reveal
 # Rebuilds and deploys VERA Reveal to Cloudflare Workers on:
 # - pushes to `main` touching `tools/vera-reveal/**`
 # - manual `workflow_dispatch` (optional upstream ref + force flag)
-# - a 2-hour cron that short-circuits in ~3s when upstream `main` has not moved
+# - a 30-minute cron that short-circuits in ~3s when upstream `main` has not moved
 #
 # Required repository secrets:
 #   CLOUDFLARE_API_TOKEN   - Workers write token
@@ -11,7 +11,7 @@ name: Deploy VERA Reveal
 #   VERA_REVEAL_DEPLOY_URL - Deployed base URL (kept secret; masked in all logs)
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "7,37 * * * *"
   push:
     branches:
       - main

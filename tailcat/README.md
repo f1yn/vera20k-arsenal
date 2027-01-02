@@ -2,9 +2,6 @@
 
 **Tailcat** (`Mods/tailcat`) is a self-contained VERA20K network transport mod that enables control-plane-free, WireGuard-encrypted peer-to-peer LAN hosting and joining over [`github.com/tailscale/tailcat`](https://github.com/tailscale/tailcat) without embedding Tailcat in the VERA20K engine binary.
 
-> [!NOTE]
-> Requires a VERA20K build carrying the `vera:net@1.0` `[NetTransport]` host surface (`Copy Address`, `From Clipboard`, and pluggable Wasm network transports).
-
 ## Overview
 
 - **Zero gameplay changes:** Contains no INI rules, art, or simulation modules (`net.wasm` is excluded from `multiplayer_rules_digest`), so it works standalone with vanilla *Yuri's Revenge* or stacked alongside gameplay mods via Multi-Mod Mode.
